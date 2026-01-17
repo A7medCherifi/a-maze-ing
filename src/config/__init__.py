@@ -15,3 +15,32 @@ The module consists of:
 Together, these components ensure that only valid configuration data is passed
 to the maze generation system, preventing errors and crashes during execution.
 """
+from typing import List
+
+class Parsing:
+    def __init__(self, pathfile: str):
+        self.pathfile = pathfile
+        self.maze_param = {}
+        self.required_keys = ["WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"]
+
+    def parse(self) -> dict[str: any]:
+        try:
+            with open(self.pathfile, 'r') as this_file:
+                all_lines: List[str] =this_file.readlines()
+                for line in all_lines:
+                    if not line or line.startswith('#'):
+                        continue
+                    if '=' not in line:
+                        continue
+                    else:
+                        parts = line.split('=', 1)
+                        key = parts[0].strip().upper()
+                        value = parts[1].strip()
+                        self.maze_param[key] = value
+        except Exception:
+            print("Error in the file opening")
+    def _check_keys(self):
+        for key in self.required_keys:
+            if key not in  self.maze_param:
+                 raise KeyError
+
