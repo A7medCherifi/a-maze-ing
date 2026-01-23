@@ -18,118 +18,130 @@ to the maze generation system, preventing errors and crashes during execution.
 import sys
 from typing import List, Any, Dict
 
+
 class Parsing:
     def __init__(self, pathfile: str):
         self.pathfile = pathfile
         self.maze_param = {}
         self.required_keys = ["WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"]
+
     def check_files_key(self):
         try:
             with open(self.pathfile, 'r') as this_file:
                 all_lines: List[str] = this_file.readlines()
-                for i, line in enumerate(all_lines):
-                    line = line.strip()
-                    if not line or line.startswith('#'):
-                        continue
-                    if '=' not in line:
-                        print(f"Syntax error in line {i+1} ")
-                        exit()
-                    parts = line.split('=', 1)
-                    key = parts[0].strip().upper()
-                    value = parts[1].strip()
-                    self.maze_param[key] = value
 
+            for i, line in enumerate(all_lines):
+                line = line.strip()
+                if not line or line.startswith('#'):
+                    continue
+                if '=' not in line:
+                    raise ValueError(f"Syntax error in line {i + 1}: Missing '='")
+
+                parts = line.split('=', 1)
+                key = parts[0].strip().upper()
+                value = parts[1].strip()
+
+                if key in self.maze_param:
+                    raise ValueError(f"Duplicate key '{key}' found in line {i + 1}")
+
+                self.maze_param[key] = value
+
+        except FileNotFoundError:
+            raise ValueError(f"Configuration file not found: {self.pathfile}")
         except Exception as e:
-            print(e)
+            raise ValueError(f"Error reading file: {e}")
 
-    #print(f"Error in the file opening: {e}")
     def parse(self) -> Dict[str, Any]:
         self.check_files_key()
         self._check_keys()
         self._validate_key_values()
         self._validate_coordinate()
+        self._validate_boolean()
+        return self.maze_param
 
     def _check_keys(self):
         for key in self.required_keys:
-            try:
-                if key not in  self.maze_param:
-                    raise KeyError("Invalid key")
-            except KeyError as e:
-                print(e)
+            if key not in self.maze_param:
+                raise ValueError(f"Invalid key: Missing '{key}' in configuration")
 
     def _validate_key_values(self):
         try:
-            try:
-                self.maze_param["WIDTH"] = int(self.maze_param["WIDTH"])
-            except ValueError:
-                raise ValueError("Invalid number in width")
-            try:
-                self.maze_param["HEIGHT"] = int(self.maze_param["HEIGHT"])
-            except ValueError:
-                raise ValueError("Invalid number in height")
+            self.maze_param["WIDTH"] = int(self.maze_param["WIDTH"])
+        except ValueError:
+            raise ValueError("Invalid number in WIDTH")
 
-            if self.maze_param["HEIGHT"] <= 2  and  self.maze_param["WIDTH"] <= 2:
-                raise ValueError("Map can not be generated")
-        except ValueError as e:
-            print(f"Error: {e}")
-            sys.exit(1)
+        try:
+            self.maze_param["HEIGHT"] = int(self.maze_param["HEIGHT"])
+        except ValueError:
+            raise ValueError("Invalid number in HEIGHT")
 
+        if self.maze_param["HEIGHT"] <= 2 or self.maze_param["WIDTH"] <= 2:
+            raise ValueError("Map dimensions too small (must be > 2)")
 
+        if not self.maze_param["OUTPUT_FILE"].endswith(".txt"):
+            raise ValueError("OUTPUT_FILE must end with .txt")
+
+    def _validate_boolean(self):
+        val = self.maze_param["PERFECT"].upper()
+        if val == "TRUE":
+            self.maze_param["PERFECT"] = True
+        elif val == "FALSE":
+            self.maze_param["PERFECT"] = False
+        else:
+            raise ValueError("PERFECT param must be TRUE or FALSE")
 
     def _validate_coordinate(self):
+        height = self.maze_param["HEIGHT"]
+        width = self.maze_param["WIDTH"]
+
+        part_entry = self.maze_param["ENTRY"].split(",", 1)
+        if len(part_entry) != 2:
+            raise ValueError("ENTRY coordinate must have two parameters (x,y)")
+
         try:
-            part_entry = self.maze_param["ENTRY"].split(",", 1)
-            try:
-                if len(part_entry) != 2:
-                    raise ValueError("Entry Coordinate must have two param")
-            except ValueError as e:
-                print(f"Error {e}")
-                sys.exit(1)
-            try:
-                x1 = int(part_entry[0])
-                y1 = int(part_entry[1])
-            except ValueError:
-                print("Entry param should be int")
-                sys.exit(1)
-            try:
-                if x1 < 0 or y1 < 0:
-                    raise ValueError("Entry coordinate should be positive")
-            except ValueError as e:
-                print(e)
-                sys.exit(1)
-            self.maze_param["ENTRY"] = (x1, y1)
-        except Exception as e:
-            print(f"Error {e}")
+            x1 = int(part_entry[0])
+            y1 = int(part_entry[1])
+        except ValueError:
+            raise ValueError("ENTRY parameters should be integers")
+
+        if x1 < 0 or y1 < 0:
+            raise ValueError("ENTRY coordinates must be positive")
+        if x1 >= width or y1 >= height:
+            raise ValueError(f"ENTRY ({x1},{y1}) is out of map bounds ({width}x{height})")
+
+        self.maze_param["ENTRY"] = (x1, y1)
+
+        part_exit = self.maze_param["EXIT"].split(",", 1)
+        if len(part_exit) != 2:
+            raise ValueError("EXIT coordinate must have two parameters (x,y)")
+
         try:
-            part_exit = self.maze_param["EXIT"].split(",", 1)
-            try:
-                if len(part_exit) != 2:
-                    raise ValueError("EXIT coordinate must have two param")
-            except ValueError as e:
-                print(f"Error {e}")
-                sys.exit(1)
-            try:
-                 x2 = int(part_exit[0])
-                 y2 = int(part_exit[1])
-            except ValueError:
-                print("Exit param should be integer")
-                sys.exit(1)
-            try:
-                if y2 < 0 or x2 < 0:
-                    raise ValueError("Exit coordinate should be positive")
-            except ValueError as e:
-                print(e)
-                sys.exit(1)
-            self.maze_param["EXIT"] = (x2, y2)
-        except Exception as e:
-            print(f"Error {e}")
-            sys.exit(1)
+            x2 = int(part_exit[0])
+            y2 = int(part_exit[1])
+        except ValueError:
+            raise ValueError("EXIT parameters should be integers")
 
+        if y2 < 0 or x2 < 0:
+            raise ValueError("EXIT coordinates must be positive")
+        if x2 >= width or y2 >= height:
+            raise ValueError(f"EXIT ({x2},{y2}) is out of map bounds ({width}x{height})")
 
+        self.maze_param["EXIT"] = (x2, y2)
 
+        if self.maze_param["ENTRY"] == self.maze_param["EXIT"]:
+            raise ValueError("ENTRY and EXIT cannot be the same coordinates")
 
 # if __name__ == "__main__":
 #     pathfile = "config.txt"
-#     parser = Parsing(pathfile)
-#     parser.parse()
-#     print(parser.maze_param)
+#     try:
+#         parser = Parsing(pathfile)
+#         full_parsing = parser.parse()
+#         print(full_parsing)
+#
+#     except ValueError as e:
+#         print(f"Configuration Error: {e}")
+#         sys.exit(1)
+#
+#     except Exception as e:
+#         print(f"Unexpected Error: {e}")
+#         sys.exit(1)
