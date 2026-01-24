@@ -1,3 +1,4 @@
+import random
 import curses
 import sys
 
@@ -27,39 +28,157 @@ class Maze:
         self.height = height
         self.entry = entry
         self.exit = exit
+        self.visited = set()
 
         self.grid = [[Cell(r, c) for c in range(width)] for r in range(height)]
 
-    def get_cell(self, x, y):
+    def get_cell(self, y, x):
         """Get cell at position (x=col, y=row)"""
         return self.grid[y][x]
 
+
+    def check_next_position(self, y, x, options):
+        if x - 1 >= 0:
+            if (y, x - 1) not in self.visited:
+                options.append([y, x - 1])
+
+        if x + 1 < self.width:
+            if (y, x + 1) not in self.visited:
+                options.append([y, x + 1])
+
+        if y - 1 >= 0:
+            if (y - 1, x) not in self.visited:
+                options.append([y - 1, x])
+
+        if y + 1 < self.height:
+            if (y + 1, x) not in self.visited:
+                options.append([y + 1, x])
+
+    def apply_the_move(self, y, x, next_y, next_x):
+        cell1 = self.get_cell(y, x)
+        cell2 = self.get_cell(next_y, next_x)
+        if (y - 1) == next_y:
+            cell1.walls['north'] = False
+            cell2.walls['south'] = False
+
+        if (y + 1) == next_y:
+            cell1.walls['south'] = False
+            cell2.walls['north'] = False
+
+        if (x - 1) == next_x:
+            cell1.walls['west'] = False
+            cell2.walls['east'] = False
+
+        if (x + 1) == next_x:
+            cell1.walls['east'] = False
+            cell2.walls['west'] = False
+
+    def check_for_cross_corner(self, y, x) -> str:
+        cell1 = self.grid[y][x]
+        cell2 = self.grid[y][x + 1]
+        cell3 = self.grid[y + 1][x]
+
+        line = ""
+        if cell1.walls['south'] and cell1.walls['east']:
+            if cell2.walls['south'] and cell3.walls['east']:
+                line += "╬"
+                return line
+            if not cell2.walls['south'] and not cell3.walls['east']:
+                line += "╝"
+                return line
+            if not cell2.walls['south'] and cell3.walls['east']:
+                line += "╣"
+                return line
+        if not cell1.walls['south'] and cell1.walls['east']:
+            if cell3.walls['east'] and not cell2.walls['south']:
+                line += "║"
+                return line
+            if cell3.walls['east'] and cell2.walls['south']:
+                line += "╠"
+                return line
+        if not cell1.walls['south'] and not cell1.walls['east']:
+            if cell3.walls['east'] and cell2.walls['south']:
+                line += "╔"
+                return line
+        if cell1.walls['south'] and not cell1.walls['east']:
+            if cell2.walls['south'] and not cell3.walls['east']:
+                line += "═"
+                return line
+        if not cell1.walls['south'] and cell1.walls['east']:
+            if not cell3.walls['east'] and cell2.walls['south']:
+                line += "╚"
+                return line
+        if not cell1.walls['east'] and cell1.walls['south']:
+            if cell3.walls['east'] and not cell2.walls['south']:
+                line += "╗"
+                return line
+            if cell3.walls['east'] and cell2.walls['south']:
+                line += "╦"
+                return line
+        if cell1.walls['east'] and cell1.walls['south']:
+            if cell2.walls['south'] and not cell3.walls['east']:
+                line += "╩"
+                return line
+        if cell2.walls['south'] or cell1.walls['south']:
+            line += "═"
+            return line
+        if cell1.walls['east'] or cell3.walls['east']:
+            line += "║"
+            return line
+        return line
+
+
+    def generate(self):
+        stack = []
+        total_visit = 0
+        total_cells = self.height * self.width
+        row = random.randrange(len(self.grid))
+        col = random.randrange(len(self.grid[row]))
+
+        y = row
+        x = col
+        self.visited.add((y, x))
+        total_visit += 1
+
+        while total_visit < total_cells:
+            options = []
+            self.check_next_position(y, x, options)
+
+            if len(options) > 0:
+                next_y, next_x = random.choice(options)
+                stack.append((y, x))
+                self.apply_the_move(y, x, next_y, next_x)
+                y = next_y
+                x = next_x
+                self.visited.add((y, x))
+                total_visit += 1
+
+            else:
+                if len(stack) == 0:
+                    break
+                y, x = stack.pop()
+
+
     def draw(self, stdscr):
-
-
         start_y = 3
         start_x = 2
 
         stdscr.addstr(0, 2, f"Maze: {self.width}x{self.height}")
         stdscr.addstr(1, 2, f"Entry: {self.entry} | Exit: {self.exit}")
 
-        curses.start_color()
-        curses.use_default_colors()
-
-        curses.init_pair(1, curses.COLOR_RED, -1)
-        curses.init_pair(2, curses.COLOR_GREEN, -1)
         stdscr.clear()
-
-        # Draw top border
         line = "╔"
         for c in range(self.width):
+            cell = self.grid[0][c]
             line += "════"
             if c < self.width - 1:
-                line += "╦"
+                if cell.walls['east']:
+                    line += "╦"
+                else:
+                    line += "═"
         line += "╗"
         stdscr.addstr(start_y, start_x, line)
 
-        # Draw each row
         for r in range(self.height):
             y = start_y + 1 + (r * 2)
             line = "║"
@@ -76,30 +195,39 @@ class Maze:
                     line += "║"
                 else:
                     line += " "
-
             stdscr.addstr(y, start_x, line)
 
-            # Draw horizontal border below this row
             if r < self.height - 1:
-                line = "╠"
+                cell = self.grid[r][0]
+                if cell.walls['south']:
+                    line = "╠"
+                else:
+                    line = "║"
                 for c in range(self.width):
                     cell = self.grid[r][c]
                     if cell.walls['south']:
                         line += "════"
                     else:
                         line += "    "
-
                     if c < self.width - 1:
-                        line += "╬"
-                line += "╣"
+                        test = self.check_for_cross_corner(r, c)
+                        line += test
+                if cell.walls['south']:
+                    line += "╣"
+                else:
+                    line += "║"
                 stdscr.addstr(y + 1, start_x, line)
 
         y = start_y + 1 + (self.height * 2) - 1
         line = "╚"
         for c in range(self.width):
+            cell = self.grid[self.height - 1][c]
             line += "════"
             if c < self.width - 1:
-                line += "╩"
+                if cell.walls['east']:
+                    line += "╩"
+                else:
+                    line += "═"
         line += "╝"
         stdscr.addstr(y, start_x, line)
         stdscr.refresh()
@@ -134,6 +262,7 @@ def main_curses(stdscr):
     exit_x, exit_y = map(int, config['EXIT'].split(','))
 
     maze = Maze(width, height, (entry_x, entry_y), (exit_x, exit_y))
+    maze.generate()
 
     while True:
         maze.draw(stdscr)
