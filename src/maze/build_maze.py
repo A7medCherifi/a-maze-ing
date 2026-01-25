@@ -19,7 +19,6 @@ class Cell:
             'south': True,
             'west': True
         }
-        # self.visited = False
 
 
 class Maze:
@@ -31,6 +30,17 @@ class Maze:
         self.visited = set()
 
         self.grid = [[Cell(r, c) for c in range(width)] for r in range(height)]
+
+    def reset(self):
+        self.visited.clear()
+        for row in self.grid:
+            for cell in row:
+                cell.walls = {
+                    'north': True,
+                    'east': True,
+                    'south': True,
+                    'west': True
+                }
 
     def get_cell(self, y, x):
         """Get cell at position (x=col, y=row)"""
@@ -78,54 +88,41 @@ class Maze:
         cell2 = self.grid[y][x + 1]
         cell3 = self.grid[y + 1][x]
 
-        line = ""
-        if cell1.walls['south'] and cell1.walls['east']:
-            if cell2.walls['south'] and cell3.walls['east']:
-                line += "╬"
-                return line
-            if not cell2.walls['south'] and not cell3.walls['east']:
-                line += "╝"
-                return line
-            if not cell2.walls['south'] and cell3.walls['east']:
-                line += "╣"
-                return line
-        if not cell1.walls['south'] and cell1.walls['east']:
-            if cell3.walls['east'] and not cell2.walls['south']:
-                line += "║"
-                return line
-            if cell3.walls['east'] and cell2.walls['south']:
-                line += "╠"
-                return line
-        if not cell1.walls['south'] and not cell1.walls['east']:
-            if cell3.walls['east'] and cell2.walls['south']:
-                line += "╔"
-                return line
-        if cell1.walls['south'] and not cell1.walls['east']:
-            if cell2.walls['south'] and not cell3.walls['east']:
-                line += "═"
-                return line
-        if not cell1.walls['south'] and cell1.walls['east']:
-            if not cell3.walls['east'] and cell2.walls['south']:
-                line += "╚"
-                return line
-        if not cell1.walls['east'] and cell1.walls['south']:
-            if cell3.walls['east'] and not cell2.walls['south']:
-                line += "╗"
-                return line
-            if cell3.walls['east'] and cell2.walls['south']:
-                line += "╦"
-                return line
-        if cell1.walls['east'] and cell1.walls['south']:
-            if cell2.walls['south'] and not cell3.walls['east']:
-                line += "╩"
-                return line
-        if cell2.walls['south'] or cell1.walls['south']:
-            line += "═"
-            return line
-        if cell1.walls['east'] or cell3.walls['east']:
-            line += "║"
-            return line
-        return line
+        S1 = cell1.walls['south']
+        E1 = cell1.walls['east']
+        S2 = cell2.walls['south']
+        E3 = cell3.walls['east']
+
+        if S1 and E1:
+            if S2 and E3:
+                return "╬"
+            if not S2 and not E3:
+                return "╝"
+            if not S2 and E3:
+                return "╣"
+        if not S1 and E1:
+            if not S2 and E3:
+                return "║"
+            if S2 and E3:
+                return "╠"
+        if S1 and not E1:
+            if not S2 and E3:
+                return "╗"
+            if S2 and E3:
+                return "╦"
+        if not S1 and not E1 and E3 and S2:
+            return "╔"
+        if S1 and not E1 and S2 and not E3:
+            return "═"
+        if not S1 and E1 and not E3 and S2:
+            return "╚"
+        if S1 and E1 and S2 and not E3:
+           return "╩"
+        if S2 or S1:
+            return "═"
+        if E1 or E3:
+            return "║"
+        return ""
 
 
     def generate(self):
@@ -144,7 +141,7 @@ class Maze:
             options = []
             self.check_next_position(y, x, options)
 
-            if len(options) > 0:
+            if options:
                 next_y, next_x = random.choice(options)
                 stack.append((y, x))
                 self.apply_the_move(y, x, next_y, next_x)
@@ -153,20 +150,45 @@ class Maze:
                 self.visited.add((y, x))
                 total_visit += 1
 
-            else:
-                if len(stack) == 0:
-                    break
+            elif stack:
                 y, x = stack.pop()
+            else:
+                break
 
 
     def draw(self, stdscr):
-        start_y = 3
-        start_x = 2
 
-        stdscr.addstr(0, 2, f"Maze: {self.width}x{self.height}")
-        stdscr.addstr(1, 2, f"Entry: {self.entry} | Exit: {self.exit}")
+        maze_info = f"Maze: {self.width}x{self.height}"
+        maze_ex = f"Entry: {self.entry} | Exit: {self.exit}"
 
-        stdscr.clear()
+        generate_new = "(G): Generate a new Maze"
+        show_path = "(S): Show/Hide path form entry to exit"
+        maze_color = "(C): Rotate maze colors"
+        quit_maze = "(Q): Quit"
+
+        max_y, max_x = stdscr.getmaxyx()
+
+        maze_h = self.height * 2 + 6
+        maze_w = self.width * 5
+
+        start_y = int((max_y / 2) - (maze_h / 2))
+        start_x = int((max_x / 2) - (maze_w / 2))
+
+        info_block = int(start_y + (self.height * 2) + 1)
+
+        title_a = int(start_x + (maze_w / 2) - (len(maze_ex) / 2))
+        title_b = int(start_x + (maze_w / 2) - (len(maze_info) / 2))
+
+        stdscr.addstr(start_y - 3, title_b, maze_info)
+        stdscr.addstr(start_y - 2, title_a, maze_ex)
+
+        stdscr.addstr(info_block + 1, start_x + 2, show_path)
+        stdscr.addstr(info_block + 2, start_x + 2, generate_new)
+        stdscr.addstr(info_block + 3, start_x + 2, maze_color)
+        stdscr.addstr(info_block + 4, start_x + 2, quit_maze)
+
+
+
         line = "╔"
         for c in range(self.width):
             cell = self.grid[0][c]
@@ -230,7 +252,6 @@ class Maze:
                     line += "═"
         line += "╝"
         stdscr.addstr(y, start_x, line)
-        stdscr.refresh()
 
 
 def read_config(config_file):
@@ -262,13 +283,24 @@ def main_curses(stdscr):
     exit_x, exit_y = map(int, config['EXIT'].split(','))
 
     maze = Maze(width, height, (entry_x, entry_y), (exit_x, exit_y))
+
     maze.generate()
 
     while True:
+        stdscr.clear()
+
+        # stdscr.addstr(1, 2, f"Maze: {width}x{height}")
+        # stdscr.addstr(2, 2, f"Entry: ({entry_x}, {entry_y}) | Exit: ({exit_x}, {exit_y})")
+
         maze.draw(stdscr)
+        stdscr.refresh()
+
         key = stdscr.getch()
         if key == ord('q') or key == ord('Q'):
             break
+        if key == ord('g') or key == ord('G'):
+            maze.reset()
+            maze.generate()
 
 
 def main():
