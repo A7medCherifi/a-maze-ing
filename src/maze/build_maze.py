@@ -83,7 +83,7 @@ class Maze:
             cell1.walls['east'] = False
             cell2.walls['west'] = False
 
-    def check_for_cross_corner(self, y, x) -> str:
+    def check_for_cross_corner(self, y, x):
         cell1 = self.grid[y][x]
         cell2 = self.grid[y][x + 1]
         cell3 = self.grid[y + 1][x]
@@ -93,35 +93,33 @@ class Maze:
         S2 = cell2.walls['south']
         E3 = cell3.walls['east']
 
-        if S1 and E1:
-            if S2 and E3:
+        match (S1, E1, S2, E3):
+            case (True, True, True, True):
                 return "╬"
-            if not S2 and not E3:
+            case (True, True, False, False):
                 return "╝"
-            if not S2 and E3:
-                return "╣"
-        if not S1 and E1:
-            if not S2 and E3:
-                return "║"
-            if S2 and E3:
-                return "╠"
-        if S1 and not E1:
-            if not S2 and E3:
+            case (False, True, True, False):
+                return "╚"
+            case (True, False, False, True):
                 return "╗"
-            if S2 and E3:
+            case (False, False, True, True):
+                return "╔"
+            case (True, True, False, True):
+                return "╣"
+            case (False, True, False, True):
+                return "║"
+            case (False, True, True, True):
+                return "╠"
+            case (True, False, True, True):
                 return "╦"
-        if not S1 and not E1 and E3 and S2:
-            return "╔"
-        if S1 and not E1 and S2 and not E3:
-            return "═"
-        if not S1 and E1 and not E3 and S2:
-            return "╚"
-        if S1 and E1 and S2 and not E3:
-           return "╩"
-        if S2 or S1:
-            return "═"
-        if E1 or E3:
-            return "║"
+            case (True, False, True, False):
+                return "═"
+            case (True, True, True, False):
+                return "╩"
+            case _ if S1 or S2:
+                return "═"
+            case _ if E1 or E3:
+                return "║"
         return ""
 
 
