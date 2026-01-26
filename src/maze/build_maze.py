@@ -17,7 +17,8 @@ class Cell:
             'south': True,
             'west': True,
             'inside': "    ",
-            'is_42': False
+            'is_42': False,
+            'color': 5
         }
 
 
@@ -44,7 +45,8 @@ class Maze:
                     'south': True,
                     'west': True,
                     'inside': "    ",
-                    'is_42': False
+                    'is_42': False,
+                    'color': 5
                 }
 
     def get_cell(self, y: int, x: int) -> Cell:
@@ -256,11 +258,11 @@ class Maze:
             else:
                 spc = cell.walls['inside']
                 content = spc
-            parts.append((content, 7))
+            parts.append((content, cell.walls['color']))
             if cell.walls['east']:
                 parts.append(("║", color))
             else:
-                parts.append((" ", 7))
+                parts.append((" ", cell.walls['color']))
         return parts
 
 
@@ -280,7 +282,7 @@ class Maze:
             if cell.walls['south']:
                 parts.append(("════", color))
             else:
-                parts.append((cell.walls['inside'], 7))
+                parts.append((cell.walls['inside'], cell.walls['color']))
             if c < self.width - 1:
                 corner = self.check_for_corners(r, c)
                 parts.append((corner, color))
@@ -336,7 +338,7 @@ class Maze:
                 stdscr.addstr(y, content_x, txt, curses.color_pair(clr))
                 content_x += len(txt)
 
-            """Draw the south walls for whole maze"""
+            # Draw the south walls for whole maze
             if r < self.height - 1:
                 parts = self.draw_south_walls(r, color)
                 content_x = start_x
@@ -344,7 +346,7 @@ class Maze:
                     stdscr.addstr(y + 1, content_x, txt, curses.color_pair(clr))
                     content_x += len(txt)
 
-        """Draw the last bottom line of the maze"""
+        # Draw the last bottom line of the maze
         y = start_y + 1 + (self.height * 2) - 1
         line = self.draw_last_bottom_line()
         stdscr.addstr(y, start_x, line, curses.color_pair(color))
@@ -406,6 +408,8 @@ def main():
         curses.wrapper(main_curses)
     except KeyboardInterrupt:
         print("\nExited.")
+    # except Exception:
+    #     print("\nTerminal is too small for the size of Maze !")
 
 if __name__ == "__main__":
     main()

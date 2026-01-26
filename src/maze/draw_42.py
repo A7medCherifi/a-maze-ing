@@ -2,8 +2,13 @@ def draw_42_on_maze(height, width, grid):
     """Draw the 42 on maze"""
     maze_h = height
     maze_w = width
-    
-    if maze_w <= 7 or maze_h <= 7: # the min size to draw 
+
+
+    try:
+        if maze_w <= 7 or maze_h <= 7: # the min size to draw 
+            raise Exception("size of maze is too small for the 42 draw !")
+    except Exception as e:
+        print(f"Error: {e}")
         return
 
     height_42 = 5
@@ -59,7 +64,8 @@ def draw_42_on_maze(height, width, grid):
                     'south': True,
                     'west': True,
                     'inside': "▉▉▉▉",
-                    'is_42': True
+                    'is_42': True,
+                    'color': 5
                 }
 
     # Close the north walls (Top walls)
