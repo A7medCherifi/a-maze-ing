@@ -47,6 +47,58 @@ class Maze:
         return self.grid[y][x]
 
 
+
+
+    def draw_42_on_maze(self, stdscr):
+
+        maze_h = self.height
+        maze_w = self.width
+
+        width_42 = int(maze_w / 2)
+        height_42 = int(maze_h / 2)
+
+        start_x = int((maze_w / 2) - (width_42 / 2))
+        start_y = int((maze_h / 2) - (height_42 / 2))
+
+        stdscr.addstr(3, 2, f"==={start_x}")
+        stdscr.addstr(4, 2, f"==={start_y}")
+
+        for r in range(height_42):
+            for c in range(width_42):
+                cell = self.grid[start_y + r][start_x + c]
+                cell.walls = {
+                    'north': True,
+                    'east': True,
+                    'south': True,
+                    'west': True
+                }
+
+        # Close the top border (north wall of cells above the block)
+        if start_y > 0:
+            for c in range(width_42):
+                cell_bottom = self.grid[start_y - 1][start_x + c]
+                cell_bottom.walls['south'] = True
+
+        # Close the bottom border (south wall of cells in the bottom row of block)
+        if start_y + height_42 < maze_h:
+            for c in range(width_42):
+                cell_bottom = self.grid[start_y + height_42 - 1][start_x + c]
+                cell_bottom.walls['south'] = True
+
+        # Close the left border (west wall of cells to the left of block)
+        if start_x > 0:
+            for r in range(height_42):
+                cell_left = self.grid[start_y + r][start_x - 1]
+                cell_left.walls['east'] = True
+
+        # Close the right border (east wall of cells in the rightmost column of block)
+        if start_x + width_42 < maze_w:
+            for r in range(height_42):
+                cell_right = self.grid[start_y + r][start_x + width_42 - 1]
+                cell_right.walls['east'] = True
+
+
+
     def check_next_position(self, y: int, x: int, options: list) -> None:
         """Check all the possible position that you can go"""
         if x - 1 >= 0:
