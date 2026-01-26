@@ -1,3 +1,4 @@
+from draw_42 import draw_42_on_maze
 import random
 import curses
 import sys
@@ -14,7 +15,9 @@ class Cell:
             'north': True,
             'east': True,
             'south': True,
-            'west': True
+            'west': True,
+            'inside': "    ",
+            'is_42': False
         }
 
 
@@ -39,7 +42,9 @@ class Maze:
                     'north': True,
                     'east': True,
                     'south': True,
-                    'west': True
+                    'west': True,
+                    'inside': "    ",
+                    'is_42': False
                 }
 
     def get_cell(self, y: int, x: int) -> Cell:
@@ -47,74 +52,27 @@ class Maze:
         return self.grid[y][x]
 
 
-
-
-    def draw_42_on_maze(self, stdscr):
-
-        maze_h = self.height
-        maze_w = self.width
-
-        width_42 = int(maze_w / 2)
-        height_42 = int(maze_h / 2)
-
-        start_x = int((maze_w / 2) - (width_42 / 2))
-        start_y = int((maze_h / 2) - (height_42 / 2))
-
-        stdscr.addstr(3, 2, f"==={start_x}")
-        stdscr.addstr(4, 2, f"==={start_y}")
-
-        for r in range(height_42):
-            for c in range(width_42):
-                cell = self.grid[start_y + r][start_x + c]
-                cell.walls = {
-                    'north': True,
-                    'east': True,
-                    'south': True,
-                    'west': True
-                }
-
-        # Close the top border (north wall of cells above the block)
-        if start_y > 0:
-            for c in range(width_42):
-                cell_bottom = self.grid[start_y - 1][start_x + c]
-                cell_bottom.walls['south'] = True
-
-        # Close the bottom border (south wall of cells in the bottom row of block)
-        if start_y + height_42 < maze_h:
-            for c in range(width_42):
-                cell_bottom = self.grid[start_y + height_42 - 1][start_x + c]
-                cell_bottom.walls['south'] = True
-
-        # Close the left border (west wall of cells to the left of block)
-        if start_x > 0:
-            for r in range(height_42):
-                cell_left = self.grid[start_y + r][start_x - 1]
-                cell_left.walls['east'] = True
-
-        # Close the right border (east wall of cells in the rightmost column of block)
-        if start_x + width_42 < maze_w:
-            for r in range(height_42):
-                cell_right = self.grid[start_y + r][start_x + width_42 - 1]
-                cell_right.walls['east'] = True
-
-
-
     def check_next_position(self, y: int, x: int, options: list) -> None:
         """Check all the possible position that you can go"""
+
         if x - 1 >= 0:
-            if (y, x - 1) not in self.visited: # If this position still didn't visite it
+            block_42 = self.grid[y][x - 1]
+            if (y, x - 1) not in self.visited and not block_42.walls['is_42']: # If this position still didn't visite it
                 options.append([y, x - 1]) # Add it into the 'list options'
 
         if x + 1 < self.width:
-            if (y, x + 1) not in self.visited: # If this position still didn't visite it
+            block_42 = self.grid[y][x + 1]
+            if (y, x + 1) not in self.visited  and not block_42.walls['is_42']: # If this position still didn't visite it
                 options.append([y, x + 1]) # Add it into the 'list options'
 
         if y - 1 >= 0:
-            if (y - 1, x) not in self.visited: # If this position still didn't visite it
+            block_42 = self.grid[y - 1][x]
+            if (y - 1, x) not in self.visited and not block_42.walls['is_42']: # If this position still didn't visite it
                 options.append([y - 1, x]) # Add it into the 'list options'
 
         if y + 1 < self.height:
-            if (y + 1, x) not in self.visited: # If this position still didn't visite it
+            block_42 = self.grid[y + 1][x]
+            if (y + 1, x) not in self.visited and not block_42.walls['is_42']: # If this position still didn't visite it
                 options.append([y + 1, x]) # Add it into the 'list options'
 
 
@@ -139,6 +97,7 @@ class Maze:
         if (x + 1) == next_x: # Means the next position is in right of current
             cell1.walls['east'] = False
             cell2.walls['west'] = False
+
 
     def check_for_corners(self, y: int, x: int) -> str:
         """All possible ways of corners"""
@@ -185,9 +144,23 @@ class Maze:
         """Algorithm that generate the maze"""
         stack = [] # stack to save the next moves
         total_visit = 0
-        total_cells = self.height * self.width
+        total_cells = 0
+       
         row = random.randrange(len(self.grid))
         col = random.randrange(len(self.grid[row]))
+
+        # Count how many cells on maze except 42 cells
+        for r in self.grid:
+            for cell in r:
+                if not cell.walls['is_42']:
+                    total_cells += 1
+
+        # if the random choose a cell that inside 42, choose again
+        block_42 = self.grid[row][col]
+        while block_42.walls['is_42']:
+            row = random.randrange(len(self.grid))
+            col = random.randrange(len(self.grid[row]))
+            block_42 = self.grid[row][col]
 
         y = row
         x = col
@@ -255,6 +228,7 @@ class Maze:
 
 
     def draw_first_top_line(self) -> str:
+
         """Draw the first top line of maze"""
         line = "╔"
         for c in range(self.width):
@@ -269,9 +243,10 @@ class Maze:
         return line
 
 
-    def draw_east_walls(self, r: int) -> str:
+    def draw_east_walls(self, r: int, color: int) -> list:
         """Draw the east walls of maze"""
-        line = "║"
+        parts = []
+        parts.append(("║", color))
         for c in range(self.width):
             cell = self.grid[r][c]
             if (c, r) == self.entry:
@@ -279,36 +254,42 @@ class Maze:
             elif (c, r) == self.exit:
                 content = "  X "
             else:
-                content = "    "
-            line += content
+                spc = cell.walls['inside']
+                content = spc
+            parts.append((content, 7))
             if cell.walls['east']:
-                line += "║"
+                parts.append(("║", color))
             else:
-                line += " "
-        return line
+                parts.append((" ", 7))
+        return parts
 
 
-    def draw_south_walls(self, r: int) -> str:
+    def draw_south_walls(self, r: int, color: int) -> list:
         """Draw the south walls of maze"""
+        parts = []
         cell = self.grid[r][0]
+
         if cell.walls['south']:
             line = "╠"
         else:
             line = "║"
+        parts.append((line, color))
+
         for c in range(self.width):
             cell = self.grid[r][c]
             if cell.walls['south']:
-                line += "════"
+                parts.append(("════", color))
             else:
-                line += "    "
+                parts.append((cell.walls['inside'], 7))
             if c < self.width - 1:
-                test = self.check_for_corners(r, c)
-                line += test
+                corner = self.check_for_corners(r, c)
+                parts.append((corner, color))
+
         if cell.walls['south']:
-            line += "╣"
+            parts.append(("╣", color))
         else:
-            line += "║"
-        return line
+            parts.append(("║", color))
+        return parts
 
 
     def draw_last_bottom_line(self) -> str:
@@ -325,31 +306,48 @@ class Maze:
         line += "╝"
         return line
 
-    def draw(self, stdscr: curses.window) -> None:
+
+    def draw(self, stdscr: curses.window, color: int) -> None:
         """Display the info of the maze"""
         start_y, start_x = self.add_info_of_maze(stdscr)
 
-        """Draw the first top line of the maze"""
-        line = self.draw_first_top_line()
-        stdscr.addstr(start_y, start_x, line)
+        curses.start_color()
 
-        """Loop in Row and draw the maze"""
+        curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
+        curses.init_pair(2, curses.COLOR_GREEN, curses.COLOR_BLACK)
+        curses.init_pair(3, curses.COLOR_YELLOW, curses.COLOR_BLACK)
+        curses.init_pair(4, curses.COLOR_BLUE, curses.COLOR_BLACK)
+        curses.init_pair(5, curses.COLOR_MAGENTA, curses.COLOR_BLACK)
+        curses.init_pair(6, curses.COLOR_CYAN, curses.COLOR_BLACK)
+        curses.init_pair(7, curses.COLOR_WHITE, curses.COLOR_BLACK)
+
+        # Draw the first top line of the maze
+        line = self.draw_first_top_line()
+        stdscr.addstr(start_y, start_x, line, curses.color_pair(color))
+
+        # Loop in Row and draw the maze
         for r in range(self.height):
             y = start_y + 1 + (r * 2)
 
-            """Draw the east walls for the whole maze"""
-            line = self.draw_east_walls(r)
-            stdscr.addstr(y, start_x, line)
+            # Draw the east walls for the whole maze
+            parts = self.draw_east_walls(r, color)
+            content_x = start_x
+            for txt, clr in parts:
+                stdscr.addstr(y, content_x, txt, curses.color_pair(clr))
+                content_x += len(txt)
 
             """Draw the south walls for whole maze"""
             if r < self.height - 1:
-                line = self.draw_south_walls(r)
-                stdscr.addstr(y + 1, start_x, line)
+                parts = self.draw_south_walls(r, color)
+                content_x = start_x
+                for txt, clr in parts:
+                    stdscr.addstr(y + 1, content_x, txt, curses.color_pair(clr))
+                    content_x += len(txt)
 
         """Draw the last bottom line of the maze"""
         y = start_y + 1 + (self.height * 2) - 1
         line = self.draw_last_bottom_line()
-        stdscr.addstr(y, start_x, line)
+        stdscr.addstr(y, start_x, line, curses.color_pair(color))
 
 
 def read_config(config_file: str) -> dict:
@@ -382,11 +380,13 @@ def main_curses(stdscr: curses.window) -> None:
     exit_x, exit_y = map(int, config['EXIT'].split(','))
 
     maze = Maze(width, height, (entry_x, entry_y), (exit_x, exit_y))
+    draw_42_on_maze(height, width, maze.grid)
     maze.generate()
+    color = 7
 
     while True:
         stdscr.clear()
-        maze.draw(stdscr)
+        maze.draw(stdscr, color)
         stdscr.refresh()
 
         key = stdscr.getch()
@@ -394,7 +394,11 @@ def main_curses(stdscr: curses.window) -> None:
             break
         if key == ord('g') or key == ord('G'):
             maze.reset()
+            draw_42_on_maze(height, width, maze.grid)
             maze.generate()
+        if key == ord('c') or key == ord('C'):
+            color = random.randrange(8)
+            maze.draw(stdscr, color)
 
 
 def main():
