@@ -254,7 +254,7 @@ def main_curses(stdscr):
     curses.curs_set(0)
     stdscr.keypad(True)
 
-    config = read_config('config.txt')
+    config = read_config('../../config.txt')
 
     width = int(config['WIDTH'])
     height = int(config['HEIGHT'])
@@ -282,17 +282,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
