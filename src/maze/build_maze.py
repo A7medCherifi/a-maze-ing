@@ -1,7 +1,8 @@
-from draw_42 import draw_42_on_maze
+from draw_42 import draw_42_on_maze, Pattern42
 import random
 import curses
 import sys
+import time
 
 
 class Cell:
@@ -16,9 +17,9 @@ class Cell:
             'east': True,
             'south': True,
             'west': True,
-            'inside': "    ",
+            'inside': "   ",
             'is_42': False,
-            'color': 5
+            'color': 6
         }
 
 
@@ -44,9 +45,9 @@ class Maze:
                     'east': True,
                     'south': True,
                     'west': True,
-                    'inside': "    ",
+                    'inside': "   ",
                     'is_42': False,
-                    'color': 5
+                    'color': 6
                 }
 
     def get_cell(self, y: int, x: int) -> Cell:
@@ -107,12 +108,12 @@ class Maze:
         cell2 = self.grid[y][x + 1]
         cell3 = self.grid[y + 1][x]
 
-        S1 = cell1.walls['south']
-        E1 = cell1.walls['east']
-        S2 = cell2.walls['south']
-        E3 = cell3.walls['east']
+        s1 = cell1.walls['south']
+        e1 = cell1.walls['east']
+        s2 = cell2.walls['south']
+        e3 = cell3.walls['east']
 
-        match (S1, E1, S2, E3):
+        match (s1, e1, s2, e3):
             case (True, True, True, True):
                 return "╬"
             case (True, True, False, False):
@@ -135,9 +136,9 @@ class Maze:
                 return "═"
             case (True, True, True, False):
                 return "╩"
-            case _ if S1 or S2:
+            case _ if s1 or s2:
                 return "═"
-            case _ if E1 or E3:
+            case _ if e1 or e3:
                 return "║"
         return ""
 
@@ -188,9 +189,13 @@ class Maze:
                 break
 
 
-    def add_info_of_maze(self, stdscr: curses.window) -> tuple:
+    def add_info_of_maze(self, stdscr: curses.window, message_42) -> tuple:
 
         """Display the info of the Maze"""
+        curses.start_color()
+
+        curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
+
         maze_info = f"Maze: {self.width}x{self.height}"
         maze_ex = f"Entry: {self.entry} | Exit: {self.exit}"
 
@@ -204,7 +209,7 @@ class Maze:
 
         # Get the size of Maze
         maze_h = self.height * 2 + 6
-        maze_w = self.width * 5
+        maze_w = self.width * 4
 
         # Get where the maze should start drawing
         start_y = int((max_y / 2) - (maze_h / 2))
@@ -216,10 +221,12 @@ class Maze:
         # Get where the lines of info should start
         title_a = int(start_x + (maze_w / 2) - (len(maze_ex) / 2))
         title_b = int(start_x + (maze_w / 2) - (len(maze_info) / 2))
+        title_c = int(start_x + (maze_w / 2) - (len(message_42) / 2))
 
         # Print that shit
         stdscr.addstr(start_y - 3, title_b, maze_info)
         stdscr.addstr(start_y - 2, title_a, maze_ex)
+        stdscr.addstr(start_y - 1, title_c, message_42, curses.color_pair(1))
 
         stdscr.addstr(info_block + 1, start_x + 2, show_path)
         stdscr.addstr(info_block + 2, start_x + 2, generate_new)
@@ -235,7 +242,7 @@ class Maze:
         line = "╔"
         for c in range(self.width):
             cell = self.grid[0][c]
-            line += "════"
+            line += "═══"
             if c < self.width - 1:
                 if cell.walls['east']:
                     line += "╦"
@@ -252,9 +259,9 @@ class Maze:
         for c in range(self.width):
             cell = self.grid[r][c]
             if (c, r) == self.entry:
-                content = " E  "
+                content = " E "
             elif (c, r) == self.exit:
-                content = "  X "
+                content = " X "
             else:
                 spc = cell.walls['inside']
                 content = spc
@@ -280,7 +287,7 @@ class Maze:
         for c in range(self.width):
             cell = self.grid[r][c]
             if cell.walls['south']:
-                parts.append(("════", color))
+                parts.append(("═══", color))
             else:
                 parts.append((cell.walls['inside'], cell.walls['color']))
             if c < self.width - 1:
@@ -299,7 +306,7 @@ class Maze:
         line = "╚"
         for c in range(self.width):
             cell = self.grid[self.height - 1][c]
-            line += "════"
+            line += "═══"
             if c < self.width - 1:
                 if cell.walls['east']:
                     line += "╩"
@@ -309,9 +316,9 @@ class Maze:
         return line
 
 
-    def draw(self, stdscr: curses.window, color: int) -> None:
+    def draw(self, stdscr: curses.window, color: int, message_42) -> None:
         """Display the info of the maze"""
-        start_y, start_x = self.add_info_of_maze(stdscr)
+        start_y, start_x = self.add_info_of_maze(stdscr, message_42)
 
         curses.start_color()
 
@@ -382,13 +389,17 @@ def main_curses(stdscr: curses.window) -> None:
     exit_x, exit_y = map(int, config['EXIT'].split(','))
 
     maze = Maze(width, height, (entry_x, entry_y), (exit_x, exit_y))
-    draw_42_on_maze(height, width, maze.grid)
+
+    ext = (exit_x, exit_y)
+    entry = (entry_x, entry_y)
+    message_42 = draw_42_on_maze(height, width, maze.grid, ext, entry)
+
     maze.generate()
     color = 7
 
     while True:
         stdscr.clear()
-        maze.draw(stdscr, color)
+        maze.draw(stdscr, color, message_42)
         stdscr.refresh()
 
         key = stdscr.getch()
@@ -396,16 +407,18 @@ def main_curses(stdscr: curses.window) -> None:
             break
         if key == ord('g') or key == ord('G'):
             maze.reset()
-            draw_42_on_maze(height, width, maze.grid)
+            message_42 = draw_42_on_maze(height, width, maze.grid, ext, entry)
             maze.generate()
         if key == ord('c') or key == ord('C'):
             color = random.randrange(8)
-            maze.draw(stdscr, color)
+            maze.draw(stdscr, color, message_42)
 
 
 def main():
     try:
         curses.wrapper(main_curses)
+    except Pattern42 as e:
+        print(f"Error: {e}")
     except KeyboardInterrupt:
         print("\nExited.")
     # except Exception:
