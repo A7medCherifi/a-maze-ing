@@ -25,9 +25,9 @@ def solve_bfs(maze: Maze):
                 if current_cell.walls[direction] is False:
                     new_y = y + dy
                     new_x =  x + dx
-                    if 0 <= new_y < maze.height and 0 <= new_x < maze.width:
-                        if (new_y, new_x) not in visited:
-                            visited.add((new_y, new_x))
-                            new_path = path + [(new_y, new_x)]
-                            queue.append(new_path)
+
+                    if (new_y, new_x) not in visited:
+                        visited.add((new_y, new_x))
+                        new_path = path + [(new_y, new_x)]
+                        queue.append(new_path)
 
