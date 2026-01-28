@@ -1,4 +1,4 @@
-import curses, time, random
+import curses, random
 # Imports
 from src.maze.draw_42 import draw_42_on_maze
 from src.config import Parsing
