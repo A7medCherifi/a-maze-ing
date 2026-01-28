@@ -1,4 +1,4 @@
-from src.maze.build_maze import Maze
+from src.maze import Maze
 
 def solve_bfs(maze: Maze):
         entry_x, entry_y = maze.entry
