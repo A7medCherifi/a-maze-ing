@@ -1,9 +1,9 @@
 import curses, random
 # Imports
-from src.maze.draw_42 import draw_42_on_maze
+from src.maze import draw_42_on_maze
 from src.config import Parsing
-from src.maze.build_maze import Maze
-from src.pathfinding.pathfinding import solve_bfs
+from src.maze import Maze
+from src.pathfinding import solve_bfs
 from src.visualization.visualizing import Visualizer
 
 
