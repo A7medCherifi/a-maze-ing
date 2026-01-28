@@ -1,4 +1,4 @@
-from draw_42 import draw_42_on_maze
+from src.maze.draw_42 import draw_42_on_maze
 import random
 import curses
 import sys
@@ -16,9 +16,9 @@ class Cell:
             'east': True,
             'south': True,
             'west': True,
-            'inside': "    ",
+            'inside': "   ",
             'is_42': False,
-            'color': 5
+            'color': 7
         }
 
 
@@ -44,9 +44,9 @@ class Maze:
                     'east': True,
                     'south': True,
                     'west': True,
-                    'inside': "    ",
+                    'inside': "   ",
                     'is_42': False,
-                    'color': 5
+                    'color': 7
                 }
 
     def get_cell(self, y: int, x: int) -> Cell:
@@ -204,7 +204,7 @@ class Maze:
 
         # Get the size of Maze
         maze_h = self.height * 2 + 6
-        maze_w = self.width * 5
+        maze_w = self.width * 4
 
         # Get where the maze should start drawing
         start_y = int((max_y / 2) - (maze_h / 2))
@@ -235,7 +235,7 @@ class Maze:
         line = "╔"
         for c in range(self.width):
             cell = self.grid[0][c]
-            line += "════"
+            line += "═══"
             if c < self.width - 1:
                 if cell.walls['east']:
                     line += "╦"
@@ -252,9 +252,10 @@ class Maze:
         for c in range(self.width):
             cell = self.grid[r][c]
             if (c, r) == self.entry:
-                content = " E  "
+                content = "   "
+                pass
             elif (c, r) == self.exit:
-                content = "  X "
+                content = " X "
             else:
                 spc = cell.walls['inside']
                 content = spc
@@ -280,8 +281,9 @@ class Maze:
         for c in range(self.width):
             cell = self.grid[r][c]
             if cell.walls['south']:
-                parts.append(("════", color))
+                parts.append(("═══", color))
             else:
+
                 parts.append((cell.walls['inside'], cell.walls['color']))
             if c < self.width - 1:
                 corner = self.check_for_corners(r, c)
@@ -299,7 +301,7 @@ class Maze:
         line = "╚"
         for c in range(self.width):
             cell = self.grid[self.height - 1][c]
-            line += "════"
+            line += "═══"
             if c < self.width - 1:
                 if cell.walls['east']:
                     line += "╩"

@@ -244,17 +244,17 @@ class Parsing:
         if self.maze_param["ENTRY"] == self.maze_param["EXIT"]:
             raise ValueError("ENTRY and EXIT cannot be the same coordinates")
 
-# if __name__ == "__main__":
-#     pathfile = "config.txt"
-#     try:
-#         parser = Parsing(pathfile)
-#         full_parsing = parser.parse()
-#         print(full_parsing)
-#
-#     except ValueError as e:
-#         print(f"Configuration Error: {e}")
-#         sys.exit(1)
-#
-#     except Exception as e:
-#         print(f"Unexpected Error: {e}")
-#         sys.exit(1)
+if __name__ == "__main__":
+    pathfile = "config.txt"
+    try:
+        parser = Parsing(pathfile)
+        full_parsing = parser.parse()
+        print(full_parsing)
+
+    except ValueError as e:
+        print(f"Configuration Error: {e}")
+        sys.exit(1)
+
+    except Exception as e:
+        print(f"Unexpected Error: {e}")
+        sys.exit(1)

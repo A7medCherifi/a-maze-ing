@@ -1,8 +1,9 @@
 import curses
 import sys
 import time
-
+import random
 # Imports
+from src.maze.draw_42 import draw_42_on_maze
 from src.config import Parsing
 from src.maze.build_maze import Maze
 from src.pathfinding.pathfinding import solve_bfs
@@ -30,7 +31,7 @@ def main(stdscr):
         stdscr.clear()
 
 
-        maze.draw(stdscr)
+        maze.draw(stdscr, 9)
 
 
         max_y, max_x = stdscr.getmaxyx()

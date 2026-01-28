@@ -4,7 +4,7 @@ def solve_bfs(maze: Maze):
         entry_x, entry_y = maze.entry
         exit_x, exit_y = maze.exit
 
-        start = (entry_y, entry_x)
+        start = (entry_y , entry_x )
         finish_line = (exit_y, exit_x)
         queue = [[start]]
         visited = set()

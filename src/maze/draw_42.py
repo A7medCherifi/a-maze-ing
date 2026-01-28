@@ -17,8 +17,8 @@ def draw_42_on_maze(height, width, grid):
     # Some checks for the size of 42
     if maze_w <= 11 and maze_w % 2 == 1:
         width_42 = 5
-    if maze_w % 2 == 0:
-        width_42 = 4
+    # if maze_w % 2 == 0:
+    #     width_42 = 4
 
     # Where to start drawing 42
     start_y = int((maze_h / 2) - (height_42 / 2))
@@ -34,17 +34,17 @@ def draw_42_on_maze(height, width, grid):
     ]
 
     # Pattern if the size of 42 5x4
-    if width_42 == 4:
-        pattern_42 = [
-            [1, 0, 1, 1],  # Row 0
-            [1, 0, 0, 1],  # Row 1
-            [1, 1, 1, 1],  # Row 2
-            [0, 1, 1, 0],  # Row 3
-            [0, 1, 1, 1],  # Row 4
-        ]
+    # if width_42 == 4:
+    #     pattern_42 = [
+    #         [1, 0, 1, 1],  # Row 0
+    #         [1, 0, 0, 1],  # Row 1
+    #         [1, 1, 1, 1],  # Row 2
+    #         [0, 1, 1, 0],  # Row 3
+    #         [0, 1, 1, 1],  # Row 4
+    #     ]
 
     # Pattern if the size of 42 5x5
-    elif width_42 == 5:
+    if width_42 == 5:
         pattern_42 = [
             [1, 0, 0, 1, 1],  # Row 0
             [1, 0, 0, 0, 1],  # Row 1
@@ -63,9 +63,9 @@ def draw_42_on_maze(height, width, grid):
                     'east': True,
                     'south': True,
                     'west': True,
-                    'inside': "▉▉▉▉",
+                    'inside': "▉▉▉",
                     'is_42': True,
-                    'color': 5
+                    'color': 7
                 }
 
     # Close the north walls (Top walls)
