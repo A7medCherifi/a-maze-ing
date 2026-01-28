@@ -252,7 +252,7 @@ class Maze:
         for c in range(self.width):
             cell = self.grid[r][c]
             if (c, r) == self.entry:
-                content = "   "
+                content = " E "
                 pass
             elif (c, r) == self.exit:
                 content = " X "

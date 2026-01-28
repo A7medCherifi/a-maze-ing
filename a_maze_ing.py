@@ -1,7 +1,4 @@
-import curses
-import sys
-import time
-import random
+import curses, time, random
 # Imports
 from src.maze.draw_42 import draw_42_on_maze
 from src.config import Parsing
@@ -11,39 +8,35 @@ from src.visualization.visualizing import Visualizer
 
 
 def main(stdscr):
-
     curses.curs_set(0)
     curses.start_color()
     stdscr.keypad(True)
 
+    parser = Parsing('config.txt')
+    conf = parser.parse()
 
-    try:
-        parser = Parsing('config.txt')
-        conf = parser.parse()
-    except Exception as e:
-        sys.exit(f"Config Error: {e}")
 
     maze = Maze(conf['WIDTH'], conf['HEIGHT'], conf['ENTRY'], conf['EXIT'])
+
+    draw_42_on_maze(maze.height, maze.width, maze.grid)
     maze.generate()
+
     viz = Visualizer(stdscr)
+
+    current_color = 7
 
     while True:
         stdscr.clear()
 
-
-        maze.draw(stdscr, 9)
-
+        maze.draw(stdscr, current_color)
 
         max_y, max_x = stdscr.getmaxyx()
         maze_h = maze.height * 2 + 6
-        maze_w = maze.width * 5
-
-
+        maze_w = maze.width * 4
         start_y = int((max_y / 2) - (maze_h / 2))
         start_x = int((max_x / 2) - (maze_w / 2))
 
         stdscr.refresh()
-
 
         key = stdscr.getch()
 
@@ -52,16 +45,20 @@ def main(stdscr):
 
         elif key in [ord('g'), ord('G')]:
             maze.reset()
+            draw_42_on_maze(maze.height, maze.width, maze.grid)
             maze.generate()
+
+        elif key in [ord('c'), ord('C')]:
+            current_color = random.randint(1, 7)
 
         elif key in [ord('s'), ord('S')]:
             path = solve_bfs(maze)
 
             if path:
-                viz.animate_path(path, start_y, start_x)
+                viz.animate_path(path, start_y, start_x, maze.entry)
+                    #time.sleep(0.02)
                 stdscr.getch()
             else:
-
                 stdscr.addstr(start_y - 4, start_x, "NO PATH FOUND!", curses.color_pair(1) | curses.A_BOLD)
                 stdscr.getch()
 
