@@ -25,7 +25,7 @@ that need maze generation functionality.
 from src.maze.maze import Maze, Cell
 from src.maze.generator import generate_maze
 from src.maze.draw_42 import draw_42_on_maze, Pattern42
-from src.maze.build_maze import main_curses
+from src.maze.encode_maze import encode_maze_hex
 
 __all__ = [
     "Maze",
@@ -33,4 +33,5 @@ __all__ = [
     "generate_maze",
     "draw_42_on_maze",
     "Pattern42",
+    "encode_maze_hex",
 ]

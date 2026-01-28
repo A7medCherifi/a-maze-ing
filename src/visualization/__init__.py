@@ -20,3 +20,9 @@ Together, these components create an interactive terminal-based user interface
 for exploring and visualizing the generated mazes, making the project more
 engaging and useful for debugging and demonstration purposes.
 """
+
+from src.visualization.visualizing import Visualizer
+
+__all__ = [
+    "Visualizer",
+]
