@@ -8,26 +8,22 @@ def remove_random_wall(row, col, maze, options):
 
     if wall == 'north' and row > 0:
         cell2 = maze.grid[row - 1][col]
-
         cell2.walls['south'] = False
         cell.walls['north'] = False
 
     elif wall == 'south' and row < maze.height - 1:
         cell2 = maze.grid[row + 1][col]
-
         cell2.walls['north'] = False
         cell.walls['south'] = False
 
 
     elif wall == 'east' and col < maze.width - 1:
         cell2 = maze.grid[row][col + 1]
-
         cell2.walls['west'] = False
         cell.walls['east'] = False
 
     elif wall == 'west' and col > 0:
         cell2 = maze.grid[row][col - 1]
-
         cell2.walls['east'] = False
         cell.walls['west'] = False
 
@@ -60,7 +56,7 @@ def imperfect_maze(maze: Maze) -> None:
     count = 0
 
     total_cells = maze_h * maze_w
-    cells = int(total_cells * 0.2)
+    cells = int(total_cells * 0.3)
     total_cells *= 10
     while visited_cell < cells and count < total_cells:
         row = random.randrange(len(maze.grid))

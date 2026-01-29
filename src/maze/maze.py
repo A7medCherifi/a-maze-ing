@@ -87,7 +87,7 @@ class Maze:
         for r in range(self.height):
             self.grid[r][0].fixed['west'] = True
 
-        # Right borderqq
+        # Right border
         for r in range(self.height):
             self.grid[r][self.width - 1].fixed['east'] = True
 
@@ -173,7 +173,7 @@ class Maze:
                 return "═"
             case (True, True, True, False):
                 return "╩"
-            case (False, False, False, False):  # ✅ Add this - all walls open
+            case (False, False, False, False):
                 return " "
             case _ if s1 or s2:
                 return "═"
