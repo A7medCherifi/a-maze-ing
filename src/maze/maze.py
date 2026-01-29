@@ -18,6 +18,12 @@ class Cell:
             'is_42': False,
             'color': 6
         }
+        self.fixed = {
+            'north': False,
+            'east': False,
+            'south': False,
+            'west': False,
+        }
 
 
 class Maze:
@@ -34,6 +40,9 @@ class Maze:
         # The 2D array that has all the cells
         self.grid = [[Cell(r, c) for c in range(width)] for r in range(height)]
 
+        # Mark border walls as fixed
+        self._mark_border_walls()
+
     def reset(self):
 
         """Reset the maze and close all walls again"""
@@ -49,11 +58,38 @@ class Maze:
                     'is_42': False,
                     'color': 6
                 }
+                cell.fixed = {
+                    'north': False,
+                    'east': False,
+                    'south': False,
+                    'west': False,
+                }
+        # Mark border walls as fixed
+        self._mark_border_walls()
 
     def get_cell(self, y: int, x: int) -> Cell:
 
-        """Get cell at position (x=col, y=row)"""
+        """Get cell at position (y=row, x=col)"""
         return self.grid[y][x]
+
+
+    def _mark_border_walls(self) -> None:
+        """Mark all external border walls as fixed (cannot be removed)."""
+        # Top border
+        for c in range(self.width):
+            self.grid[0][c].fixed['north'] = True
+
+        # Bottom border
+        for c in range(self.width):
+            self.grid[self.height - 1][c].fixed['south'] = True
+
+        # Left border
+        for r in range(self.height):
+            self.grid[r][0].fixed['west'] = True
+
+        # Right borderqq
+        for r in range(self.height):
+            self.grid[r][self.width - 1].fixed['east'] = True
 
 
     def draw(self, stdscr: curses.window, color: int, message_42: str) -> None:
@@ -137,6 +173,8 @@ class Maze:
                 return "═"
             case (True, True, True, False):
                 return "╩"
+            case (False, False, False, False):  # ✅ Add this - all walls open
+                return " "
             case _ if s1 or s2:
                 return "═"
             case _ if e1 or e3:

@@ -1,5 +1,5 @@
 import curses, random, sys
-from src.maze import Maze, draw_42_on_maze, generate_maze, encode_maze_hex
+from src.maze import Maze, draw_42_on_maze, generate_maze, encode_maze_hex, imperfect_maze
 from src.config import Parsing
 from src.pathfinding import solve_bfs
 from src.visualization import Visualizer
@@ -18,8 +18,9 @@ def main(stdscr: curses.window, config_file: str):
     entry, ext = conf['ENTRY'], conf['EXIT']
     maze = Maze(conf['WIDTH'], conf['HEIGHT'], entry, ext)
 
-    message_42 = draw_42_on_maze(maze.height, maze.width, maze.grid, ext, entry)
+    message_42 = draw_42_on_maze(maze, ext, entry)
     generate_maze(maze)
+
     path = solve_bfs(maze)
     txt = encode_maze_hex(maze, path)
     with open('maze.txt', 'w') as f:
@@ -44,8 +45,9 @@ def main(stdscr: curses.window, config_file: str):
             break
         elif key in [ord('g'), ord('G')]:
             maze.reset()
-            message_42 = draw_42_on_maze(maze.height, maze.width, maze.grid, ext, entry)
+            message_42 = draw_42_on_maze(maze, ext, entry)
             generate_maze(maze)
+            imperfect_maze(maze)
             path = solve_bfs(maze)
             txt = encode_maze_hex(maze, path)
             with open('maze.txt', 'w') as f:

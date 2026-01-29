@@ -40,15 +40,15 @@ def apply_the_move(maze: Maze, y: int, x: int, next_y: int, next_x: int) -> None
         cell1.walls['north'] = False
         cell2.walls['south'] = False
 
-    if (y + 1) == next_y:  # Means the next position is in bottom of current
+    elif (y + 1) == next_y:  # Means the next position is in bottom of current
         cell1.walls['south'] = False
         cell2.walls['north'] = False
 
-    if (x - 1) == next_x:  # Means the next position is in left of current
+    elif (x - 1) == next_x:  # Means the next position is in left of current
         cell1.walls['west'] = False
         cell2.walls['east'] = False
 
-    if (x + 1) == next_x:  # Means the next position is in right of current
+    elif (x + 1) == next_x:  # Means the next position is in right of current
         cell1.walls['east'] = False
         cell2.walls['west'] = False
 
@@ -59,21 +59,18 @@ def generate_maze(maze: Maze) -> None:
     total_visit = 0
     total_cells = 0
 
-    row = random.randrange(len(maze.grid))
-    col = random.randrange(len(maze.grid[row]))
-
     # Count how many cells on maze except 42 cells
     for r in maze.grid:
         for cell in r:
             if not cell.walls['is_42']:
                 total_cells += 1
 
-    # if the random choose a cell that inside 42, choose again
-    block_42 = maze.grid[row][col]
-    while block_42.walls['is_42']:
+    while True:
         row = random.randrange(len(maze.grid))
         col = random.randrange(len(maze.grid[row]))
         block_42 = maze.grid[row][col]
+        if not block_42.walls['is_42']:
+            break
 
     y = row
     x = col
