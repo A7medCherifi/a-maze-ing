@@ -74,37 +74,36 @@ def draw_42_on_maze(maze: Maze, ext, entry) -> str:
                 }
 
     # Close the walls
-    if start_y > 0:
-        for r in range(height_42):
-            for c in range(width_42):
-                if pattern_42[r][c] == 1: # if the cell == 1 means its inside 42
+    for r in range(height_42):
+        for c in range(width_42):
+            if pattern_42[r][c] == 1: # if the cell == 1 means its inside 42
 
-                    # Close the bottom wall
-                    cell_top = maze.grid[start_y + 1 + r][start_x + c]
-                    cell_top.walls['north'] = True
-                    cell_top.fixed['north'] = True
+                # Close the bottom wall
+                cell_bottom = maze.grid[start_y + 1 + r][start_x + c]
+                cell_bottom.walls['north'] = True
+                cell_bottom.fixed['north'] = True
 
-                    # Close the top wall
-                    cell_top = maze.grid[start_y - 1 + r][start_x + c]
-                    cell_top.walls['south'] = True
-                    cell_top.fixed['south'] = True
+                # Close the top wall
+                cell_top = maze.grid[start_y - 1 + r][start_x + c]
+                cell_top.walls['south'] = True
+                cell_top.fixed['south'] = True
 
-                    # close the walls East and South
-                    cell_top = maze.grid[start_y + r][start_x + c]
-                    cell_top.walls['east'] = True
-                    cell_top.fixed['east'] = True
-                    cell_top.walls['south'] = True
-                    cell_top.fixed['south'] = True
+                # # close the walls East and South
+                cell = maze.grid[start_y + r][start_x + c]
+                cell.walls['east'] = True
+                cell.fixed['east'] = True
+                cell.walls['south'] = True
+                cell.fixed['south'] = True
 
-                    # Close the west wall
-                    cell_top = maze.grid[start_y + r][start_x + c + 1]
-                    cell_top.walls['west'] = True
-                    cell_top.fixed['west'] = True
+                # Close the west wall
+                cell_west = maze.grid[start_y + r][start_x + c + 1]
+                cell_west.walls['west'] = True
+                cell_west.fixed['west'] = True
 
-                    # Close the East wall of the top left
-                    cell_top = maze.grid[start_y + r][start_x + c - 1]
-                    cell_top.walls['east'] = True
-                    cell_top.fixed['east'] = True
+                # Close the East wall of the top left
+                cell_east = maze.grid[start_y + r][start_x + c - 1]
+                cell_east.walls['east'] = True
+                cell_east.fixed['east'] = True
 
 
     return ""

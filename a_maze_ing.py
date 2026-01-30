@@ -20,6 +20,8 @@ def main(stdscr: curses.window, config_file: str):
 
     message_42 = draw_42_on_maze(maze, ext, entry)
     generate_maze(maze)
+    if conf['PERFECT'] == False:
+        imperfect_maze(maze)
 
     path = solve_bfs(maze)
     txt = encode_maze_hex(maze, path)
@@ -47,7 +49,8 @@ def main(stdscr: curses.window, config_file: str):
             maze.reset()
             message_42 = draw_42_on_maze(maze, ext, entry)
             generate_maze(maze)
-            imperfect_maze(maze)
+            if conf['PERFECT'] == False:
+                imperfect_maze(maze)
             path = solve_bfs(maze)
             txt = encode_maze_hex(maze, path)
             with open('maze.txt', 'w') as f:
@@ -78,5 +81,5 @@ if __name__ == "__main__":
 
         curses.wrapper(main, config_file)
 
-    except Exception as e:
+    except ValueError as e:
         print(f"Error: {e}")
