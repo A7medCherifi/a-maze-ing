@@ -72,7 +72,6 @@ class Maze:
         """Get cell at position (y=row, x=col)"""
         return self.grid[y][x]
 
-
     def _mark_border_walls(self) -> None:
         """Mark all external border walls as fixed (cannot be removed)."""
         # Top border
@@ -90,7 +89,6 @@ class Maze:
         # Right border
         for r in range(self.height):
             self.grid[r][self.width - 1].fixed['east'] = True
-
 
     def draw(self, stdscr: curses.window, color: int, message_42: str) -> None:
 
@@ -127,16 +125,14 @@ class Maze:
                 parts = self._draw_south_walls(r, color)
                 content_x = start_x
                 for txt, clr in parts:
-                    stdscr.addstr(y + 1, content_x, txt, curses.color_pair(clr))
+                    stdscr.addstr(y + 1, content_x, txt,
+                                  curses.color_pair(clr))
                     content_x += len(txt)
 
         # Draw the last bottom line of the maze
         y = start_y + 1 + (self.height * 2) - 1
         line = self._draw_last_bottom_line()
         stdscr.addstr(y, start_x, line, curses.color_pair(color))
-
-
-    #======== Helper Methods For Drawing ========
 
     def _check_for_corners(self, y: int, x: int) -> str:
 
@@ -181,8 +177,8 @@ class Maze:
                 return "║"
         return ""
 
-
-    def _add_info_of_maze(self, stdscr: curses.window, message_42: str) -> tuple:
+    def _add_info_of_maze(self, stdscr: curses.window,
+                          message_42: str) -> tuple:
 
         """Display the info of the Maze"""
         curses.start_color()
@@ -228,7 +224,6 @@ class Maze:
 
         return start_y, start_x
 
-
     def _draw_first_top_line(self) -> str:
 
         """Draw the first top line of maze"""
@@ -243,7 +238,6 @@ class Maze:
                     line += "═"
         line += "╗"
         return line
-
 
     def _draw_east_walls(self, r: int, color: int) -> list:
 
@@ -265,7 +259,6 @@ class Maze:
             else:
                 parts.append((" ", cell.walls['color']))
         return parts
-
 
     def _draw_south_walls(self, r: int, color: int) -> list:
 
@@ -294,7 +287,6 @@ class Maze:
         else:
             parts.append(("║", color))
         return parts
-
 
     def _draw_last_bottom_line(self) -> str:
 

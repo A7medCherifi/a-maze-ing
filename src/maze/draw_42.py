@@ -24,7 +24,7 @@ def draw_42_on_maze(maze: Maze, ext, entry) -> str:
     maze_h = maze.height
     maze_w = maze.width
 
-    if maze_w <= 7 or maze_h <= 7: # the min size to draw
+    if maze_w <= 7 or maze_h <= 7:  # the min size to draw
         return "size of maze is too small for the 42 draw !"
 
     height_42 = 5
@@ -36,7 +36,7 @@ def draw_42_on_maze(maze: Maze, ext, entry) -> str:
 
     # Where to start drawing 42
     start_y = int((maze_h / 2) - (height_42 / 2))
-    start_x = int((maze_w / 2) - (width_42 / 2)) 
+    start_x = int((maze_w / 2) - (width_42 / 2))
 
     # Pattern if the size of 42 5x7
     pattern_42 = [
@@ -76,7 +76,7 @@ def draw_42_on_maze(maze: Maze, ext, entry) -> str:
     # Close the walls
     for r in range(height_42):
         for c in range(width_42):
-            if pattern_42[r][c] == 1: # if the cell == 1 means its inside 42
+            if pattern_42[r][c] == 1:  # if the cell == 1 means its inside 42
 
                 # Close the bottom wall
                 cell_bottom = maze.grid[start_y + 1 + r][start_x + c]
@@ -104,6 +104,5 @@ def draw_42_on_maze(maze: Maze, ext, entry) -> str:
                 cell_east = maze.grid[start_y + r][start_x + c - 1]
                 cell_east.walls['east'] = True
                 cell_east.fixed['east'] = True
-
 
     return ""

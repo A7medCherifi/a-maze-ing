@@ -7,30 +7,31 @@ def check_next_position(maze: Maze, y: int, x: int, options: list) -> None:
 
     if x - 1 >= 0:
         block_42 = maze.grid[y][x - 1]
-        if (y, x - 1) not in maze.visited and not block_42.walls[
-            'is_42']:  # If this position still didn't visite it
+        if ((y, x - 1) not in maze.visited  # this position not visited
+                and not block_42.walls['is_42']):
             options.append([y, x - 1])  # Add it into the 'list options'
 
     if x + 1 < maze.width:
         block_42 = maze.grid[y][x + 1]
-        if (y, x + 1) not in maze.visited and not block_42.walls[
-            'is_42']:  # If this position still didn't visite it
+        if ((y, x + 1) not in maze.visited  # this position still not visited
+                and not block_42.walls['is_42']):
             options.append([y, x + 1])  # Add it into the 'list options'
 
     if y - 1 >= 0:
         block_42 = maze.grid[y - 1][x]
-        if (y - 1, x) not in maze.visited and not block_42.walls[
-            'is_42']:  # If this position still didn't visite it
+        if ((y - 1, x) not in maze.visited  # this position still not visited
+                and not block_42.walls['is_42']):
             options.append([y - 1, x])  # Add it into the 'list options'
 
     if y + 1 < maze.height:
         block_42 = maze.grid[y + 1][x]
-        if (y + 1, x) not in maze.visited and not block_42.walls[
-            'is_42']:  # If this position still didn't visite it
+        if ((y + 1, x) not in maze.visited  # this position still didn't visit
+                and not block_42.walls['is_42']):
             options.append([y + 1, x])  # Add it into the 'list options'
 
 
-def apply_the_move(maze: Maze, y: int, x: int, next_y: int, next_x: int) -> None:
+def apply_the_move(maze: Maze, y: int, x: int,
+                   next_y: int, next_x: int) -> None:
     """Apply the moves of algorithm"""
     cell1 = maze.get_cell(y, x)  # Current Cell
     cell2 = maze.get_cell(next_y, next_x)  # Neighbor Cell
@@ -77,7 +78,7 @@ def generate_maze(maze: Maze) -> None:
     maze.visited.add((y, x))  # Add the first position to visited
     total_visit += 1
 
-    while total_visit < total_cells:  # while still there is a Cell didnt visite
+    while total_visit < total_cells:  # still there is a Cell didn't visite
         options = []  # Save all the options that can go to
         check_next_position(maze, y, x, options)
 

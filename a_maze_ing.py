@@ -1,5 +1,8 @@
-import curses, random, sys
-from src.maze import Maze, draw_42_on_maze, generate_maze, encode_maze_hex, imperfect_maze
+import curses
+import random
+import sys
+from src.maze import (Maze, draw_42_on_maze,
+                      generate_maze, encode_maze_hex, imperfect_maze)
 from src.config import Parsing
 from src.pathfinding import solve_bfs
 from src.visualization import Visualizer
@@ -8,6 +11,7 @@ from src.visualization import Visualizer
 def main(stdscr: curses.window, config_file: str):
 
     """Main function that calls everything to display the maze perfectly"""
+
     curses.curs_set(0)
     curses.start_color()
     stdscr.keypad(True)
@@ -20,7 +24,7 @@ def main(stdscr: curses.window, config_file: str):
 
     message_42 = draw_42_on_maze(maze, ext, entry)
     generate_maze(maze)
-    if conf['PERFECT'] == False:
+    if not conf['PERFECT']:
         imperfect_maze(maze)
 
     path = solve_bfs(maze)
@@ -49,7 +53,7 @@ def main(stdscr: curses.window, config_file: str):
             maze.reset()
             message_42 = draw_42_on_maze(maze, ext, entry)
             generate_maze(maze)
-            if conf['PERFECT'] == False:
+            if not conf['PERFECT']:
                 imperfect_maze(maze)
             path = solve_bfs(maze)
             txt = encode_maze_hex(maze, path)
@@ -63,17 +67,18 @@ def main(stdscr: curses.window, config_file: str):
 
             if path:
                 viz.animate_path(path, start_y, start_x, maze.entry)
-                    #time.sleep(0.02)
                 stdscr.getch()
             else:
-                stdscr.addstr(start_y - 4, start_x, "NO PATH FOUND!", curses.color_pair(1) | curses.A_BOLD)
+                stdscr.addstr(start_y - 4, start_x, "NO PATH FOUND!",
+                              curses.color_pair(1) | curses.A_BOLD)
                 stdscr.getch()
 
 
 if __name__ == "__main__":
     try:
-        if not len(sys.argv) == 2 :
-            raise Exception("invalid input, please dummy add the config file only!")
+        if not len(sys.argv) == 2:
+            raise Exception("invalid input, "
+                            "please dummy add the config file only!")
 
         config_file = sys.argv[1]
         if ".txt" not in config_file:
@@ -81,5 +86,5 @@ if __name__ == "__main__":
 
         curses.wrapper(main, config_file)
 
-    except ValueError as e:
+    except Exception as e:
         print(f"Error: {e}")

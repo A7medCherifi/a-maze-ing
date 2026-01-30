@@ -19,12 +19,12 @@ class Visualizer:
             sx = maze_start_x + 2 + (col * 4)
 
             try:
-                self.stdscr.addstr(sy, sx , "●", curses.color_pair(9) | curses.A_BOLD)
+                self.stdscr.addstr(sy, sx, "●",
+                                   curses.color_pair(9) | curses.A_BOLD)
                 self.stdscr.refresh()
-                #time.sleep(0.009)
-
+                time.sleep(0.009)
 
                 if i < len(path) - 1:
                     self.stdscr.addstr(sy, sx, "●", curses.color_pair(9))
-            except:
+            except curses.error:
                 pass

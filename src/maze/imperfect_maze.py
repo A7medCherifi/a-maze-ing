@@ -16,7 +16,6 @@ def remove_random_wall(row, col, maze, options):
         cell2.walls['north'] = False
         cell.walls['south'] = False
 
-
     elif wall == 'east' and col < maze.width - 1:
         cell2 = maze.grid[row][col + 1]
         cell2.walls['west'] = False

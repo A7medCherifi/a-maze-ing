@@ -10,7 +10,6 @@ The module consists of:
   can have walls on its four sides (North, East, South, West). Provides methods
   to manipulate cells, add/remove walls, and query the maze structure
 - generator: Implements maze generation algorithms (like Recursive Backtracker)
-  that create random mazes with guaranteed connectivity and proper wall structure.
   Supports seeded random generation for reproducibility
 - pattern: Creates the special "42" pattern requirement by identifying suitable
   cells in the maze and closing all their walls to form a visible pattern

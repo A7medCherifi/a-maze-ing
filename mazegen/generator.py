@@ -1,5 +1,5 @@
 import random
-from typing import List, Tuple, Optional, Set
+from typing import List, Tuple, Optional, Set, Any
 
 
 class Cell:
@@ -9,11 +9,19 @@ class Cell:
         self.row = row
         self.col = col
 
-        self.walls: dict[str, bool] = {
+        # CHANGED to Any: Allows holding 'color' (int) and 'inside' (str)
+        self.walls: dict[str, Any] = {
             'north': True,
             'east': True,
             'south': True,
             'west': True,
+            'is_42': False
+        }
+        self.fixed: dict[str, bool] = {
+            'north': False,
+            'east': False,
+            'south': False,
+            'west': False,
         }
 
 
@@ -65,7 +73,7 @@ class MazeGenerator:
             cell1.walls['north'] = False
             cell2.walls['south'] = False
 
-        if (y + 1) == next_y:  # Means the next position is in bottom of current
+        if (y + 1) == next_y:  # Mean the next position is in bottom of current
             cell1.walls['south'] = False
             cell2.walls['north'] = False
 
@@ -93,7 +101,12 @@ class MazeGenerator:
         # Count how many cells on maze
         for r in self.grid:
             for cell in r:
-                total_cells += 1
+                if not cell.walls['is_42']:
+                    total_cells += 1
+
+        while self.grid[row][col].walls['is_42']:
+            row = random.randrange(self.height)
+            col = random.randrange(self.width)
 
         y = row
         x = col
@@ -117,6 +130,71 @@ class MazeGenerator:
                 y, x = stack.pop()
             else:
                 break
+
+    # ADDED: Type Hints
+    def remove_random_wall(self, row: int, col: int,
+                           options: List[str]) -> None:
+        cell = self.grid[row][col]
+        wall = random.choice(options)
+
+        if wall == 'north' and row > 0:
+            cell2 = self.grid[row - 1][col]
+            cell2.walls['south'] = False
+            cell.walls['north'] = False
+
+        elif wall == 'south' and row < self.height - 1:
+            cell2 = self.grid[row + 1][col]
+            cell2.walls['north'] = False
+            cell.walls['south'] = False
+
+        elif wall == 'east' and col < self.width - 1:
+            cell2 = self.grid[row][col + 1]
+            cell2.walls['west'] = False
+            cell.walls['east'] = False
+
+        elif wall == 'west' and col > 0:
+            cell2 = self.grid[row][col - 1]
+            cell2.walls['east'] = False
+            cell.walls['west'] = False
+
+    def check_walls(self, row: int, col: int) -> Tuple[bool, List[str]]:
+        cell = self.grid[row][col]
+        options: List[str] = []
+
+        if cell.walls['is_42']:
+            return False, options
+
+        if cell.walls['north'] and not cell.fixed['north']:
+            options.append('north')
+        if cell.walls['east'] and not cell.fixed['east']:
+            options.append('east')
+        if cell.walls['south'] and not cell.fixed['south']:
+            options.append('south')
+        if cell.walls['west'] and not cell.fixed['west']:
+            options.append('west')
+
+        if len(options) >= 3:
+            return True, options
+        return False, options
+
+    def imperfect_maze(self) -> None:
+        maze_h = self.height
+        maze_w = self.width
+        visited_cell = 0
+        count = 0
+
+        total_cells = maze_h * maze_w
+        cells = int(total_cells * 0.4)
+        total_cells *= 10
+        while visited_cell < cells and count < total_cells:
+            row = random.randrange(len(self.grid))
+            col = random.randrange(len(self.grid[row]))
+
+            is_valid, options = self.check_walls(row, col)
+            if is_valid:
+                self.remove_random_wall(row, col, options)
+                visited_cell += 1
+            count += 1
 
     def bfs_algo(self) -> Optional[List[Tuple[int, int]]]:
         entry_x, entry_y = self.entry
@@ -152,3 +230,16 @@ class MazeGenerator:
                         new_path = path + [(new_y, new_x)]
                         queue.append(new_path)
         return None
+
+    def get_structure(self) -> List[List[Cell]]:
+        """
+        Returns the maze grid structure.
+        """
+        return self.grid
+
+    # FIXED: Removed extra space
+    def get_solution(self) -> Optional[List[Tuple[int, int]]]:
+        """
+        Returns the solution path from entry to exit using BFS algorithm.
+        """
+        return self.bfs_algo()
