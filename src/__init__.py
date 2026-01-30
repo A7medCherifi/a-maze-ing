@@ -15,3 +15,5 @@ The package is organized into several submodules:
 This package is designed to be modular and reusable, allowing the maze
 generation logic to be imported and used in other projects.
 """
+
+__version__ = "1.0.0"

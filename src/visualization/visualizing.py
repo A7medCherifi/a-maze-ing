@@ -21,10 +21,10 @@ class Visualizer:
             try:
                 self.stdscr.addstr(sy, sx , "●", curses.color_pair(9) | curses.A_BOLD)
                 self.stdscr.refresh()
-                time.sleep(0.009)
+                #time.sleep(0.009)
 
 
                 if i < len(path) - 1:
-                    self.stdscr.addstr(sy, sx, "●", curses.color_pair(8))
+                    self.stdscr.addstr(sy, sx, "●", curses.color_pair(9))
             except:
                 pass

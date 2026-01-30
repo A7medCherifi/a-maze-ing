@@ -18,3 +18,9 @@ The module consists of:
 Together, these components ensure that every generated maze has a valid solution
 and that this solution can be represented in the required output format.
 """
+
+from src.pathfinding.path_bfs import solve_bfs
+
+__all__ = [
+    "solve_bfs",
+]
