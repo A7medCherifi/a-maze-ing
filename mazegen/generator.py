@@ -87,8 +87,7 @@ class MazeGenerator:
 
     def generate(self) -> None:
         """Algorithm that generate the maze"""
-        if self.seed is not None:
-            random.seed(self.seed)
+        random.seed(self.seed)
 
         # Stack to save the next moves (Stores Tuples)
         stack: List[Tuple[int, int]] = []
@@ -98,7 +97,7 @@ class MazeGenerator:
         row = random.randrange(len(self.grid))
         col = random.randrange(len(self.grid[row]))
 
-        # Count how many cells on maze
+        # Count how many cells on maze except 42 cells
         for r in self.grid:
             for cell in r:
                 if not cell.walls['is_42']:

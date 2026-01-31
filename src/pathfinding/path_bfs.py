@@ -1,7 +1,7 @@
 from src.maze import Maze
 
 
-def solve_bfs(maze: Maze):
+def solve_bfs(maze: Maze) -> list:
     entry_x, entry_y = maze.entry
     exit_x, exit_y = maze.exit
 
@@ -29,3 +29,4 @@ def solve_bfs(maze: Maze):
                     visited.add((new_y, new_x))
                     new_path = path + [(new_y, new_x)]
                     queue.append(new_path)
+    return []

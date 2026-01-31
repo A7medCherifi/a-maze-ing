@@ -1,3 +1,4 @@
+from typing import Optional
 import curses
 
 
@@ -29,10 +30,12 @@ class Cell:
 class Maze:
 
     """Class that create the Maze using Cells"""
-    def __init__(self, width: int, height: int, etr: tuple, ex: tuple) -> None:
+    def __init__(self, width: int, height: int, seed: Optional[int],
+                 etr: tuple, ex: tuple) -> None:
         """Save the data of maze"""
         self.width = width
         self.height = height
+        self.seed = seed
         self.entry = etr
         self.exit = ex
         self.visited = set()
