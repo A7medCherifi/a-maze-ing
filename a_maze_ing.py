@@ -6,7 +6,7 @@ from src.maze import (Maze, draw_42_on_maze,
                       generate_maze, encode_maze_hex, imperfect_maze)
 from src.config import Parsing
 from src.pathfinding import solve_bfs
-from src.visualization import Visualizer
+from src.visualization import Visualizer, banner
 
 
 def generate_and_get_path(maze: Maze, perfect: bool) -> list:
@@ -30,6 +30,7 @@ def main(stdscr: curses.window, config_file: str):
 
     parser = Parsing(config_file)
     conf = parser.parse()
+    banner(stdscr)
 
     entry, ext = conf['ENTRY'], conf['EXIT']
     maze = Maze(conf['WIDTH'], conf['HEIGHT'], None, entry, ext)
@@ -44,7 +45,6 @@ def main(stdscr: curses.window, config_file: str):
     while True:
         stdscr.clear()
         maze.draw(stdscr, current_color, message_42)
-
         max_y, max_x = stdscr.getmaxyx()
         maze_h = int(maze.height * 2 + 6)
         maze_w = int(maze.width * 4)
@@ -52,7 +52,7 @@ def main(stdscr: curses.window, config_file: str):
         start_x = int((max_x / 2) - (maze_w / 2))
 
         if show_path and path:
-            viz.animate_path(path, start_y, start_x, maze.entry, True)
+            viz.animate_path(path, start_y, start_x, maze.entry, False)
 
         stdscr.refresh()
 

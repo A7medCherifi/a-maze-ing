@@ -136,6 +136,22 @@ class Maze:
         y = start_y + 1 + (self.height * 2) - 1
         line = self._draw_last_bottom_line()
         stdscr.addstr(y, start_x, line, curses.color_pair(color))
+        stdscr.addstr(y, start_x + len(line), "▒", curses.color_pair(7))
+
+        # Draw the last bottom line of the maze
+        y = start_y + 2 + (self.height * 2) - 1
+        line = self._draw_the_shadow_bottom()
+        stdscr.addstr(y, start_x + 1, line, curses.color_pair(7))
+
+
+    def _draw_the_shadow_bottom(self):
+        """Just drawing the shadow in bottom of maze"""
+        line = ""
+        for c in range(self.width):
+            line += "▒▒▒▒"
+        line += "▒"
+        return line
+
 
     def _check_for_corners(self, y: int, x: int) -> str:
 
@@ -220,10 +236,10 @@ class Maze:
         stdscr.addstr(start_y - 2, title_a, maze_ex)
         stdscr.addstr(start_y - 1, title_c, message_42, curses.color_pair(1))
 
-        stdscr.addstr(info_block + 1, start_x + 2, show_path)
-        stdscr.addstr(info_block + 2, start_x + 2, generate_new)
-        stdscr.addstr(info_block + 3, start_x + 2, maze_color)
-        stdscr.addstr(info_block + 4, start_x + 2, quit_maze)
+        stdscr.addstr(info_block + 2, start_x + 2, show_path)
+        stdscr.addstr(info_block + 3, start_x + 2, generate_new)
+        stdscr.addstr(info_block + 4, start_x + 2, maze_color)
+        stdscr.addstr(info_block + 5, start_x + 2, quit_maze)
 
         return start_y, start_x
 
@@ -261,6 +277,7 @@ class Maze:
                 parts.append(("║", color))
             else:
                 parts.append((" ", cell.walls['color']))
+        parts.append(("▒", 7))
         return parts
 
     def _draw_south_walls(self, r: int, color: int) -> list:
@@ -289,6 +306,7 @@ class Maze:
             parts.append(("╣", color))
         else:
             parts.append(("║", color))
+        parts.append(("▒", 7))
         return parts
 
     def _draw_last_bottom_line(self) -> str:
