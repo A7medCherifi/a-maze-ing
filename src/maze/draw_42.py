@@ -64,10 +64,10 @@ def draw_42_on_maze(maze: Maze, ext, entry) -> str:
                 cell = maze.grid[start_y + r][start_x + c]
                 check_entry_exit(cell, ext, entry)
                 cell.walls = {
-                    'north': False,
-                    'east': False,
-                    'south': False,
-                    'west': False,
+                    'north': True,
+                    'east': True,
+                    'south': True,
+                    'west': True,
                     'inside': "███",
                     'is_42': True,
                     'color': 6

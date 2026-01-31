@@ -8,7 +8,8 @@ class Visualizer:
         curses.init_pair(8, curses.COLOR_BLUE, curses.COLOR_BLACK)  #
         curses.init_pair(9, curses.COLOR_MAGENTA, curses.COLOR_BLACK)
 
-    def animate_path(self, path, maze_start_y, maze_start_x, entry):
+    def animate_path(self, path: list, maze_start_y: int,
+                     maze_start_x: int, entry: tuple, visual: bool):
         if not path:
             return
 
@@ -21,8 +22,9 @@ class Visualizer:
             try:
                 self.stdscr.addstr(sy, sx, "●",
                                    curses.color_pair(9) | curses.A_BOLD)
-                self.stdscr.refresh()
-                time.sleep(0.009)
+                if visual:
+                    self.stdscr.refresh()
+                    time.sleep(0.009)
 
                 if i < len(path) - 1:
                     self.stdscr.addstr(sy, sx, "●", curses.color_pair(9))

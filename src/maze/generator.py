@@ -56,6 +56,8 @@ def apply_the_move(maze: Maze, y: int, x: int,
 
 def generate_maze(maze: Maze) -> None:
     """Algorithm that generate the maze"""
+    random.seed(maze.seed)
+
     stack = []  # stack to save the next moves
     total_visit = 0
     total_cells = 0
