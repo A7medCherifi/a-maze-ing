@@ -181,6 +181,7 @@ class MazeGenerator:
         return False, options
 
     def imperfect_maze(self) -> None:
+        self.generate()
         maze_h = self.height
         maze_w = self.width
         visited_cell = 0
