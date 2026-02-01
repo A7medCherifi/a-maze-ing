@@ -2,6 +2,7 @@ import curses
 import random
 import sys
 
+from typing import List, Tuple, Any, Dict
 from src.maze import (Maze, draw_42_on_maze,
                       generate_maze, encode_maze_hex, imperfect_maze)
 from src.config import Parsing
@@ -10,19 +11,21 @@ from src.visualization import Visualizer, banner
 
 
 def generate_and_get_path(stdscr, maze: Maze, perfect: bool,
-                          color: int, animation: bool) -> list:
+                          color: int, output_file: str,
+                          animation: bool) -> list:
+    """Generate the maze and get the path and also get the maze.txt"""
     generate_maze(stdscr, maze, color, animation)
     if not perfect:
         imperfect_maze(maze)
 
     path = solve_bfs(maze)
     txt = encode_maze_hex(maze, path)
-    with open('maze.txt', 'w') as f:
+    with open(output_file, 'w') as f:
         f.write(txt)
     return path
 
 
-def main(stdscr: curses.window, config_file: str):
+def main(stdscr: Any, config_file: str) -> None:
 
     """Main function that calls everything to display the maze perfectly"""
     curses.curs_set(0)
@@ -30,15 +33,17 @@ def main(stdscr: curses.window, config_file: str):
     stdscr.keypad(True)
 
     parser = Parsing(config_file)
-    conf = parser.parse()
+    conf: Dict[str, Any] = parser.parse()
     banner(stdscr)
 
     entry, ext = conf['ENTRY'], conf['EXIT']
     perfect = conf['PERFECT']
-    maze = Maze(conf['WIDTH'], conf['HEIGHT'], perfect, entry, ext)
-
+    output_file = conf['OUTPUT_FILE']
+    maze = Maze(conf['WIDTH'], conf['HEIGHT'], conf['SEED'], entry, ext)
     message_42 = draw_42_on_maze(maze, ext, entry)
-    path = generate_and_get_path(stdscr, maze, perfect, 7, True)
+    path: List[Tuple[int, int]] = generate_and_get_path(stdscr, maze,
+                                                        perfect, 7,
+                                                        output_file, True)
     viz = Visualizer(stdscr)
 
     color = 7
@@ -57,8 +62,6 @@ def main(stdscr: curses.window, config_file: str):
             viz.animate_path(path, start_y, start_x, maze.entry, False)
 
         stdscr.refresh()
-        win = curses.newwin(10, 30, 5, 5)
-        win.refresh()
 
         key = stdscr.getch()
         if key in [ord('q'), ord('Q')]:
@@ -67,7 +70,8 @@ def main(stdscr: curses.window, config_file: str):
         elif key in [ord('g'), ord('G')]:
             maze.reset()
             message_42 = draw_42_on_maze(maze, ext, entry)
-            path = generate_and_get_path(stdscr, maze, perfect, color, False)
+            path = generate_and_get_path(stdscr, maze, perfect, color,
+                                         output_file, False)
 
         elif key in [ord('c'), ord('C')]:
             color = random.randint(1, 8)
@@ -86,13 +90,15 @@ def main(stdscr: curses.window, config_file: str):
 
 if __name__ == "__main__":
     try:
-        if not len(sys.argv) == 2:
+        if len(sys.argv) != 2:
             raise Exception("invalid input, "
                             "please dummy add the config file only!")
 
         config_file = sys.argv[1]
         curses.wrapper(main, config_file)
 
+    except KeyboardInterrupt:
+        print("Exited, see you again Bye!\n")
     except curses.error:
         print("Error: The screen is too small !")
     except Exception as e:

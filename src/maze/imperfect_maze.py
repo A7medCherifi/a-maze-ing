@@ -1,8 +1,10 @@
 from src.maze import Maze
+from typing import List
 import random
 
 
-def remove_random_wall(row, col, maze, options):
+def remove_random_wall(row: int, col: int, maze: Maze,
+                       options: List[str]) -> None:
     """Remove the chosen wall"""
     cell = maze.grid[row][col]
     wall = random.choice(options)
@@ -28,10 +30,10 @@ def remove_random_wall(row, col, maze, options):
         cell.walls['west'] = False
 
 
-def check_walls(row: int, col: int, maze: Maze) -> tuple:
+def check_walls(row: int, col: int, maze: Maze) -> tuple[bool, list[str]]:
     """check the options of walls that can be removed"""
     cell = maze.grid[row][col]
-    options = []
+    options: List[str] = []
 
     if cell.walls['is_42']:
         return False, options
@@ -58,7 +60,7 @@ def imperfect_maze(maze: Maze) -> None:
     count = 0
 
     total_cells = maze_h * maze_w
-    cells = int(total_cells * 0.3)
+    cells = int(total_cells * 0.4)
     total_cells *= 10
     while visited_cell < cells and count < total_cells:
         row = random.randrange(len(maze.grid))

@@ -1,11 +1,13 @@
-import curses
 import random
 import time
+import curses
 
 from src.maze import Maze
+from typing import List
 
 
-def check_next_position(maze: Maze, y: int, x: int, options: list) -> None:
+def check_next_position(maze: Maze, y: int, x: int,
+                        options: List[List[int]]) -> None:
     """Check all the possible position that you can go"""
 
     if x - 1 >= 0:
@@ -94,7 +96,7 @@ def generate_maze(stdscr: curses.window, maze: Maze,
     total_visit += 1
 
     while total_visit < total_cells:  # still there is a Cell didn't visite
-        options = []  # Save all the options that can go to
+        options: List[List[int]] = []  # Save all the options that can go to
         check_next_position(maze, y, x, options)
 
         if options:

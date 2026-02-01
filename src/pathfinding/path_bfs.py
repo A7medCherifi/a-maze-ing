@@ -1,17 +1,19 @@
 from src.maze import Maze
+from typing import List, Tuple, Set
 
 
-def solve_bfs(maze: Maze) -> list:
+def solve_bfs(maze: Maze) -> List[Tuple[int, int]]:
     entry_x, entry_y = maze.entry
     exit_x, exit_y = maze.exit
 
-    start = (entry_y, entry_x)
-    finish_line = (exit_y, exit_x)
-    queue = [[start]]
-    visited = set()
+    start: Tuple[int, int] = (entry_y, entry_x)
+    finish_line: Tuple[int, int] = (exit_y, exit_x)
+    queue: List[List[Tuple[int, int]]] = [[start]]
+    visited: Set[Tuple[int, int]] = set()
     visited.add(start)
     while queue:
-        path = queue.pop(0)
+        path: List[Tuple[int, int]] = queue[0]
+        queue.pop(0)
         y, x = path[-1]
         if (y, x) == finish_line:
             return path

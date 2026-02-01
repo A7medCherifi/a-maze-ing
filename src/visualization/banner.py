@@ -2,11 +2,12 @@ import curses
 import time
 from typing import Any
 
+
 def banner(stdscr: Any) -> None:
     banner_str = """
    ⠐⠗              ⠄⠀⣆                 ⠠⡧  ⠄          ⢺⠂        ⢀
            ⠄                    ⠄
-                         ACHERIFI X ABOURACH
+                           ACHERIFI X ABOURACH
  █████╗       ███╗   ███╗ █████╗ ███████╗███████╗    ██╗███╗   ██╗ ██████╗
 ██╔══██╗      ████╗ ████║██╔══██╗╚══███╔╝██╔════╝    ██║████╗  ██║██╔════╝
 ███████║█████╗██╔████╔██║███████║  ███╔╝ █████╗█████╗██║██╔██╗ ██║██║  ███╗
