@@ -55,7 +55,7 @@ def imperfect_maze(maze: Maze) -> None:
     count = 0
 
     total_cells = maze_h * maze_w
-    cells = int(total_cells * 0.4)
+    cells = int(total_cells * 0.3)
     total_cells *= 10
     while visited_cell < cells and count < total_cells:
         row = random.randrange(len(maze.grid))

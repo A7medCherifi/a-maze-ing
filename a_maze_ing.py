@@ -9,8 +9,8 @@ from src.pathfinding import solve_bfs
 from src.visualization import Visualizer, banner
 
 
-def generate_and_get_path(maze: Maze, perfect: bool) -> list:
-    generate_maze(maze)
+def generate_and_get_path(stdscr, maze: Maze, perfect: bool, color: int) -> list:
+    generate_maze(stdscr, maze, color)
     if not perfect:
         imperfect_maze(maze)
 
@@ -36,15 +36,15 @@ def main(stdscr: curses.window, config_file: str):
     maze = Maze(conf['WIDTH'], conf['HEIGHT'], None, entry, ext)
 
     message_42 = draw_42_on_maze(maze, ext, entry)
-    path = generate_and_get_path(maze, conf['PERFECT'])
+    path = generate_and_get_path(stdscr, maze, conf['PERFECT'], 7)
     viz = Visualizer(stdscr)
 
-    current_color = 7
+    color = 7
     show_path = False
 
     while True:
         stdscr.clear()
-        maze.draw(stdscr, current_color, message_42)
+        maze.draw(stdscr, color, message_42)
         max_y, max_x = stdscr.getmaxyx()
         maze_h = int(maze.height * 2 + 6)
         maze_w = int(maze.width * 4)
@@ -55,6 +55,8 @@ def main(stdscr: curses.window, config_file: str):
             viz.animate_path(path, start_y, start_x, maze.entry, False)
 
         stdscr.refresh()
+        win = curses.newwin(10, 30, 5, 5)
+        win.refresh()
 
         key = stdscr.getch()
         if key in [ord('q'), ord('Q')]:
@@ -63,10 +65,10 @@ def main(stdscr: curses.window, config_file: str):
         elif key in [ord('g'), ord('G')]:
             maze.reset()
             message_42 = draw_42_on_maze(maze, ext, entry)
-            path = generate_and_get_path(maze, conf['PERFECT'])
+            path = generate_and_get_path(stdscr, maze, conf['PERFECT'], color)
 
         elif key in [ord('c'), ord('C')]:
-            current_color = random.randint(1, 8)
+            color = random.randint(1, 8)
 
         elif key in [ord('s'), ord('S')]:
             show_path = not show_path

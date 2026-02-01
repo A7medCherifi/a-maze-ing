@@ -1,6 +1,8 @@
+import curses
+
 from src.maze import Maze
 import random
-
+import time
 
 def check_next_position(maze: Maze, y: int, x: int, options: list) -> None:
     """Check all the possible position that you can go"""
@@ -40,24 +42,33 @@ def apply_the_move(maze: Maze, y: int, x: int,
     if (y - 1) == next_y:  # Means the next position is in top of current
         cell1.walls['north'] = False
         cell2.walls['south'] = False
+        cell1.walls['inside'] = "   "
+        cell2.walls['inside'] = "   "
 
     elif (y + 1) == next_y:  # Means the next position is in bottom of current
         cell1.walls['south'] = False
         cell2.walls['north'] = False
+        cell1.walls['inside'] = "   "
+        cell2.walls['inside'] = "   "
 
     elif (x - 1) == next_x:  # Means the next position is in left of current
         cell1.walls['west'] = False
         cell2.walls['east'] = False
+        cell1.walls['inside'] = "   "
+        cell2.walls['inside'] = "   "
 
     elif (x + 1) == next_x:  # Means the next position is in right of current
         cell1.walls['east'] = False
         cell2.walls['west'] = False
+        cell1.walls['inside'] = "   "
+        cell2.walls['inside'] = "   "
 
 
-def generate_maze(maze: Maze) -> None:
+def generate_maze(stdscr: curses.window, maze: Maze, color: int) -> None:
     """Algorithm that generate the maze"""
     random.seed(maze.seed)
-
+    maze.draw(stdscr, color, "")
+    stdscr.clear()
     stack = []  # stack to save the next moves
     total_visit = 0
     total_cells = 0
@@ -97,3 +108,6 @@ def generate_maze(maze: Maze) -> None:
             y, x = stack.pop()
         else:
             break
+        maze.draw(stdscr, color, "")
+        stdscr.refresh()
+        time.sleep(0.02)

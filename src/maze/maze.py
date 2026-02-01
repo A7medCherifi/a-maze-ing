@@ -15,9 +15,9 @@ class Cell:
             'east': True,
             'south': True,
             'west': True,
-            'inside': "   ",
+            'inside': "▒▒▒",
             'is_42': False,
-            'color': 6
+            'color': 7
         }
         self.fixed = {
             'north': False,
@@ -57,9 +57,9 @@ class Maze:
                     'east': True,
                     'south': True,
                     'west': True,
-                    'inside': "   ",
+                    'inside': "▒▒▒",
                     'is_42': False,
-                    'color': 6
+                    'color': 7
                 }
                 cell.fixed = {
                     'north': False,
