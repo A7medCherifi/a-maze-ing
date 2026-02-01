@@ -28,8 +28,8 @@ class Visualizer:
             sx = maze_start_x + 2 + (col * 4)
 
             try:
-                self.stdscr.addstr(sy, sx, "●",
-                                   curses.color_pair(9) | curses.A_BOLD)
+                self.stdscr.addch(sy, sx, " ",
+                                  curses.color_pair(9) | curses.A_REVERSE)
                 if visual:
                     self.stdscr.refresh()
                     time.sleep(0.003)

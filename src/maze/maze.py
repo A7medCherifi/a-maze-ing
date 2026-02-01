@@ -143,8 +143,7 @@ class Maze:
         line = self._draw_the_shadow_bottom()
         stdscr.addstr(y, start_x + 1, line, curses.color_pair(7))
 
-
-    def _draw_the_shadow_bottom(self):
+    def _draw_the_shadow_bottom(self) -> str:
         """Just drawing the shadow in bottom of maze"""
         line = ""
         for c in range(self.width):
@@ -152,9 +151,7 @@ class Maze:
         line += "▒"
         return line
 
-
     def _check_for_corners(self, y: int, x: int) -> str:
-
         """All possible ways of corners"""
         cell1 = self.grid[y][x]
         cell2 = self.grid[y][x + 1]

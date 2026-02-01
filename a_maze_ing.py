@@ -2,6 +2,7 @@ import curses
 import random
 import sys
 
+from typing import List, Tuple, Any, Dict
 from src.maze import (Maze, draw_42_on_maze,
                       generate_maze, encode_maze_hex, imperfect_maze)
 from src.config import Parsing
@@ -9,7 +10,8 @@ from src.pathfinding import solve_bfs
 from src.visualization import Visualizer, banner
 
 
-def generate_and_get_path(maze: Maze, perfect: bool, output_file: str) -> list:
+def generate_and_get_path(maze: Maze, perfect: bool,
+                          output_file: str) -> List[Tuple[int, int]]:
     """Generate the maze and get the path and also get the maze.txt"""
     generate_maze(maze)
     if not perfect:
@@ -22,7 +24,7 @@ def generate_and_get_path(maze: Maze, perfect: bool, output_file: str) -> list:
     return path
 
 
-def main(stdscr: curses.window, config_file: str) -> None:
+def main(stdscr: Any, config_file: str) -> None:
 
     """Main function that calls everything to display the maze perfectly"""
     curses.curs_set(0)
@@ -30,14 +32,15 @@ def main(stdscr: curses.window, config_file: str) -> None:
     stdscr.keypad(True)
 
     parser = Parsing(config_file)
-    conf = parser.parse()
+    conf: Dict[str, Any] = parser.parse()
     banner(stdscr)
 
     entry, ext = conf['ENTRY'], conf['EXIT']
     maze = Maze(conf['WIDTH'], conf['HEIGHT'], conf['SEED'], entry, ext)
 
     message_42 = draw_42_on_maze(maze, ext, entry)
-    path = generate_and_get_path(maze, conf['PERFECT'], conf['OUTPUT_FILE'])
+    path: List[Tuple[int, int]] = generate_and_get_path(maze, conf['PERFECT'],
+                                                        conf['OUTPUT_FILE'])
     viz = Visualizer(stdscr)
 
     current_color = 7
