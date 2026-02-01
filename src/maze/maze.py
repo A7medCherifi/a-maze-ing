@@ -143,7 +143,6 @@ class Maze:
         line = self._draw_the_shadow_bottom()
         stdscr.addstr(y, start_x + 1, line, curses.color_pair(7))
 
-
     def _draw_the_shadow_bottom(self):
         """Just drawing the shadow in bottom of maze"""
         line = ""
@@ -151,7 +150,6 @@ class Maze:
             line += "▒▒▒▒"
         line += "▒"
         return line
-
 
     def _check_for_corners(self, y: int, x: int) -> str:
 

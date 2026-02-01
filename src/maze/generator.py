@@ -1,8 +1,9 @@
 import curses
-
-from src.maze import Maze
 import random
 import time
+
+from src.maze import Maze
+
 
 def check_next_position(maze: Maze, y: int, x: int, options: list) -> None:
     """Check all the possible position that you can go"""
@@ -64,7 +65,8 @@ def apply_the_move(maze: Maze, y: int, x: int,
         cell2.walls['inside'] = "   "
 
 
-def generate_maze(stdscr: curses.window, maze: Maze, color: int) -> None:
+def generate_maze(stdscr: curses.window, maze: Maze,
+                  color: int, animation: bool) -> None:
     """Algorithm that generate the maze"""
     random.seed(maze.seed)
     maze.draw(stdscr, color, "")
@@ -108,6 +110,7 @@ def generate_maze(stdscr: curses.window, maze: Maze, color: int) -> None:
             y, x = stack.pop()
         else:
             break
-        maze.draw(stdscr, color, "")
-        stdscr.refresh()
-        time.sleep(0.02)
+        if animation:
+            maze.draw(stdscr, color, "")
+            stdscr.refresh()
+            time.sleep(0.02)

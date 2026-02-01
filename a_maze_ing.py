@@ -9,8 +9,9 @@ from src.pathfinding import solve_bfs
 from src.visualization import Visualizer, banner
 
 
-def generate_and_get_path(stdscr, maze: Maze, perfect: bool, color: int) -> list:
-    generate_maze(stdscr, maze, color)
+def generate_and_get_path(stdscr, maze: Maze, perfect: bool,
+                          color: int, animation: bool) -> list:
+    generate_maze(stdscr, maze, color, animation)
     if not perfect:
         imperfect_maze(maze)
 
@@ -33,10 +34,11 @@ def main(stdscr: curses.window, config_file: str):
     banner(stdscr)
 
     entry, ext = conf['ENTRY'], conf['EXIT']
-    maze = Maze(conf['WIDTH'], conf['HEIGHT'], None, entry, ext)
+    perfect = conf['PERFECT']
+    maze = Maze(conf['WIDTH'], conf['HEIGHT'], perfect, entry, ext)
 
     message_42 = draw_42_on_maze(maze, ext, entry)
-    path = generate_and_get_path(stdscr, maze, conf['PERFECT'], 7)
+    path = generate_and_get_path(stdscr, maze, perfect, 7, True)
     viz = Visualizer(stdscr)
 
     color = 7
@@ -65,7 +67,7 @@ def main(stdscr: curses.window, config_file: str):
         elif key in [ord('g'), ord('G')]:
             maze.reset()
             message_42 = draw_42_on_maze(maze, ext, entry)
-            path = generate_and_get_path(stdscr, maze, conf['PERFECT'], color)
+            path = generate_and_get_path(stdscr, maze, perfect, color, False)
 
         elif key in [ord('c'), ord('C')]:
             color = random.randint(1, 8)
@@ -82,7 +84,6 @@ def main(stdscr: curses.window, config_file: str):
                 show_path = False
 
 
-
 if __name__ == "__main__":
     try:
         if not len(sys.argv) == 2:
@@ -92,7 +93,7 @@ if __name__ == "__main__":
         config_file = sys.argv[1]
         curses.wrapper(main, config_file)
 
-    except curses.error as e:
+    except curses.error:
         print("Error: The screen is too small !")
     except Exception as e:
         print(f"Error: {e}")
