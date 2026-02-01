@@ -3,6 +3,7 @@ from typing import Tuple
 
 
 class Pattern42(Exception):
+    """Class for a special color """
     def __init__(self, message: str) -> None:
         super().__init__(message)
 
