@@ -6,10 +6,11 @@ class Parsing:
         self.pathfile = pathfile
         self.maze_param: Dict[str, Any] = {}
         self.required_keys: List[str] = [
-            "WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"
+            "WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT",
+            "SEED"
         ]
 
-    def check_files_key(self) -> None:
+    def _check_files_key(self) -> None:
         try:
             with open(self.pathfile, 'r') as this_file:
                 all_lines: List[str] = this_file.readlines()
@@ -40,11 +41,12 @@ class Parsing:
             raise ValueError(f"Error reading file: {e}")
 
     def parse(self) -> Dict[str, Any]:
-        self.check_files_key()
+        self._check_files_key()
         self._check_keys()
         self._validate_key_values()
         self._validate_coordinate()
         self._validate_boolean()
+        self._validate_seed()
         return self.maze_param
 
     def _check_keys(self) -> None:
@@ -124,3 +126,14 @@ class Parsing:
 
         if self.maze_param["ENTRY"] == self.maze_param["EXIT"]:
             raise ValueError("ENTRY and EXIT cannot be the same coordinates")
+
+    def _validate_seed(self) -> None:
+        raw_seed = self.maze_param["SEED"].upper()
+
+        if raw_seed == "NONE":
+            self.maze_param["SEED"] = None
+        else:
+            try:
+                self.maze_param["SEED"] = int(raw_seed)
+            except ValueError:
+                raise ValueError("SEED must be an integer or 'NONE'")

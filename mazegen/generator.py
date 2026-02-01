@@ -26,8 +26,10 @@ class Cell:
 
 
 class MazeGenerator:
+    """The Maze generator class that generate the maze"""
     def __init__(self, height: int, width: int, seed: Optional[int],
                  entry: Tuple[int, int], exit: Tuple[int, int]) -> None:
+        """The data that maze should have valid"""
         self.height = height
         self.width = width
         self.seed = seed
@@ -64,6 +66,7 @@ class MazeGenerator:
 
     def apply_the_move(self, y: int, x: int,
                        next_y: int, next_x: int) -> None:
+        """Applying the moves of the algorithm"""
 
         cell1 = self.get_cell(y, x)  # Current Cell
         cell2 = self.get_cell(next_y, next_x)  # Neighbor Cell
@@ -103,6 +106,7 @@ class MazeGenerator:
                 if not cell.walls['is_42']:
                     total_cells += 1
 
+        # Check if the chosen cell in 42 square
         while self.grid[row][col].walls['is_42']:
             row = random.randrange(self.height)
             col = random.randrange(self.width)
@@ -130,9 +134,9 @@ class MazeGenerator:
             else:
                 break
 
-    # ADDED: Type Hints
     def remove_random_wall(self, row: int, col: int,
                            options: List[str]) -> None:
+        """This function is for the imperfect maze that open random walls"""
         cell = self.grid[row][col]
         wall = random.choice(options)
 

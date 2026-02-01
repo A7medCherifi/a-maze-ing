@@ -1,8 +1,10 @@
 from src.maze import Maze
+from typing import List
 import random
 
 
-def remove_random_wall(row, col, maze, options):
+def remove_random_wall(row: int, col: int, maze: Maze,
+                       options: List[str]) -> None:
     cell = maze.grid[row][col]
     wall = random.choice(options)
 
@@ -27,9 +29,9 @@ def remove_random_wall(row, col, maze, options):
         cell.walls['west'] = False
 
 
-def check_walls(row: int, col: int, maze: Maze) -> tuple:
+def check_walls(row: int, col: int, maze: Maze) -> tuple[bool, list[str]]:
     cell = maze.grid[row][col]
-    options = []
+    options: List[str] = []
 
     if cell.walls['is_42']:
         return False, options
