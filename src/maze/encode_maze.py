@@ -1,4 +1,5 @@
 from src.maze import Maze
+from typing import List, Tuple
 
 
 def get_path_direction(y: int, x: int, next_y: int, next_x: int) -> str:
@@ -14,7 +15,7 @@ def get_path_direction(y: int, x: int, next_y: int, next_x: int) -> str:
     return ""
 
 
-def encode_maze_hex(maze: Maze, path: list) -> str:
+def encode_maze_hex(maze: Maze, path: List[Tuple[int, int]]) -> str:
     """Convert the maze into hexadecimal"""
     line = ""
     path_direction = ""

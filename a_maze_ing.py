@@ -9,19 +9,20 @@ from src.pathfinding import solve_bfs
 from src.visualization import Visualizer
 
 
-def generate_and_get_path(maze: Maze, perfect: bool) -> list:
+def generate_and_get_path(maze: Maze, perfect: bool, output_file: str) -> list:
+    """Generate the maze and get the path and also get the maze.txt"""
     generate_maze(maze)
     if not perfect:
         imperfect_maze(maze)
 
     path = solve_bfs(maze)
     txt = encode_maze_hex(maze, path)
-    with open('maze.txt', 'w') as f:
+    with open(output_file, 'w') as f:
         f.write(txt)
     return path
 
 
-def main(stdscr: curses.window, config_file: str):
+def main(stdscr: curses.window, config_file: str) -> None:
 
     """Main function that calls everything to display the maze perfectly"""
     curses.curs_set(0)
@@ -32,10 +33,10 @@ def main(stdscr: curses.window, config_file: str):
     conf = parser.parse()
 
     entry, ext = conf['ENTRY'], conf['EXIT']
-    maze = Maze(conf['WIDTH'], conf['HEIGHT'], None, entry, ext)
+    maze = Maze(conf['WIDTH'], conf['HEIGHT'], conf['SEED'], entry, ext)
 
     message_42 = draw_42_on_maze(maze, ext, entry)
-    path = generate_and_get_path(maze, conf['PERFECT'])
+    path = generate_and_get_path(maze, conf['PERFECT'], conf['OUTPUT_FILE'])
     viz = Visualizer(stdscr)
 
     current_color = 7
@@ -52,7 +53,7 @@ def main(stdscr: curses.window, config_file: str):
         start_x = int((max_x / 2) - (maze_w / 2))
 
         if show_path and path:
-            viz.animate_path(path, start_y, start_x, maze.entry, True)
+            viz.animate_path(path, start_y, start_x, maze.entry, False)
 
         stdscr.refresh()
 
@@ -63,7 +64,8 @@ def main(stdscr: curses.window, config_file: str):
         elif key in [ord('g'), ord('G')]:
             maze.reset()
             message_42 = draw_42_on_maze(maze, ext, entry)
-            path = generate_and_get_path(maze, conf['PERFECT'])
+            path = generate_and_get_path(maze, conf['PERFECT'],
+                                         conf['OUTPUT_FILE'])
 
         elif key in [ord('c'), ord('C')]:
             current_color = random.randint(1, 8)
@@ -80,7 +82,6 @@ def main(stdscr: curses.window, config_file: str):
                 show_path = False
 
 
-
 if __name__ == "__main__":
     try:
         if not len(sys.argv) == 2:
@@ -90,7 +91,7 @@ if __name__ == "__main__":
         config_file = sys.argv[1]
         curses.wrapper(main, config_file)
 
-    except curses.error as e:
+    except curses.error:
         print("Error: The screen is too small !")
     except Exception as e:
         print(f"Error: {e}")

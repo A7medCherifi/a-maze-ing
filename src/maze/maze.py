@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Set, Optional, Tuple, cast
 import curses
 
 
@@ -31,14 +31,14 @@ class Maze:
 
     """Class that create the Maze using Cells"""
     def __init__(self, width: int, height: int, seed: Optional[int],
-                 etr: tuple, ex: tuple) -> None:
+                 etr: Tuple[int, int], ex: Tuple[int, int]) -> None:
         """Save the data of maze"""
         self.width = width
         self.height = height
         self.seed = seed
         self.entry = etr
         self.exit = ex
-        self.visited = set()
+        self.visited: Set[Tuple[int, int]] = set()
 
         # The 2D array that has all the cells
         self.grid = [[Cell(r, c) for c in range(width)] for r in range(height)]
@@ -46,7 +46,7 @@ class Maze:
         # Mark border walls as fixed
         self._mark_border_walls()
 
-    def reset(self):
+    def reset(self) -> None:
 
         """Reset the maze and close all walls again"""
         self.visited.clear()  # Clear Visited positions
@@ -254,13 +254,13 @@ class Maze:
             elif (c, r) == self.exit:
                 content = " X "
             else:
-                spc = cell.walls['inside']
+                spc = str(cell.walls['inside'])
                 content = spc
-            parts.append((content, cell.walls['color']))
+            parts.append((content, cast(int, cell.walls['color'])))
             if cell.walls['east']:
                 parts.append(("║", color))
             else:
-                parts.append((" ", cell.walls['color']))
+                parts.append((" ", cast(int, cell.walls['color'])))
         return parts
 
     def _draw_south_walls(self, r: int, color: int) -> list:
@@ -280,7 +280,8 @@ class Maze:
             if cell.walls['south']:
                 parts.append(("═══", color))
             else:
-                parts.append((cell.walls['inside'], cell.walls['color']))
+                parts.append((cast(str, cell.walls['inside']),
+                              cast(int, cell.walls['color'])))
             if c < self.width - 1:
                 corner = self._check_for_corners(r, c)
                 parts.append((corner, color))

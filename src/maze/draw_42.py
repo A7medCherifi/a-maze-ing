@@ -1,12 +1,14 @@
-from src.maze import Maze
+from src.maze import Maze, Cell
+from typing import Tuple
 
 
 class Pattern42(Exception):
-    def __init__(self, message):
+    def __init__(self, message: str) -> None:
         super().__init__(message)
 
 
-def check_entry_exit(cell, ext, entry):
+def check_entry_exit(cell: Cell, ext: Tuple[int, int],
+                     entry: Tuple[int, int]) -> None:
     exit_x, exit_y = ext
     entry_x, entry_y = entry
 
@@ -19,7 +21,8 @@ def check_entry_exit(cell, ext, entry):
         raise Pattern42("The exit is on the 42 pattern!")
 
 
-def draw_42_on_maze(maze: Maze, ext, entry) -> str:
+def draw_42_on_maze(maze: Maze, ext: Tuple[int, int],
+                    entry: Tuple[int, int]) -> str:
     """Draw the 42 on maze"""
     maze_h = maze.height
     maze_w = maze.width
