@@ -1,3 +1,78 @@
+_This project has been created as part of the 42 Network curriculum by acherifi, abourach._
+
+---
+
+## 📋 Description
+
+**a-maze-ing** is an interactive maze generator and solver built with Python. The project creates perfect or imperfect mazes using the Recursive Backtracking algorithm and visualizes them in a terminal interface with animations using curses. Users can generate mazes, solve them using the Breadth-First Search (BFS) pathfinding algorithm, and interact with the visualization in real-time. The project also includes a special "42" pattern in center and supports configuration through external files.
+
+### Key Features
+- 🎨 **Interactive Terminal UI** with color-coded visualization
+- 🔄 **Animated Maze Generation** using Recursive Backtracking
+- 🧩 **Perfect & Imperfect Maze Support**
+- 🎯 **BFS Pathfinding Algorithm** with animated solution display
+- 🎭 **"42" Pattern** embedded in the maze
+- ⚙️ **Configurable Parameters** via external configuration file
+- 💾 **Maze Export** in hex-encoded format
+- 📦 **Reusable Module** for easy integration
+
+---
+
+## 🚀 Instructions
+
+### Prerequisites
+- Python 3.10 or higher
+
+### Installation
+
+**Just want to run the maze? No installation needed!**
+
+```bash
+# Clone the repository
+git clone https://github.com/A7medCherifi/a-maze-ing.git
+cd a-maze-ing
+
+# Run directly
+python3 a_maze_ing.py config.txt
+```
+
+#### Option 2: Manual Installation
+```bash
+# Clone the repository
+git clone https://github.com/A7medCherifi/a-maze-ing.git
+cd a-maze-ing
+
+# install the Mazegen
+make install
+
+# Run the application
+make run
+# or
+python3 a_maze_ing.py config.txt
+```
+
+### Usage
+
+Run the program with a configuration file:
+```bash
+python3 a_maze_ing.py config.txt
+```
+
+### Interactive Controls
+
+Once the maze is displayed, use the following keyboard controls:
+
+| Key | Action |
+|-----|--------|
+| `G` | Generate a new maze |
+| `C` | Change maze color randomly |
+| `S` | Show/hide the solution path |
+| `Q` | Quit the application |
+
+### Demo
+
+![Maze Demo](demo.gif)
+_Interactive maze generation and solving demonstration_
 
 ---
 
