@@ -5,6 +5,7 @@ import random
 
 def remove_random_wall(row: int, col: int, maze: Maze,
                        options: List[str]) -> None:
+    """Remove the chosen wall"""
     cell = maze.grid[row][col]
     wall = random.choice(options)
 
@@ -30,6 +31,7 @@ def remove_random_wall(row: int, col: int, maze: Maze,
 
 
 def check_walls(row: int, col: int, maze: Maze) -> tuple[bool, list[str]]:
+    """check the options of walls that can be removed"""
     cell = maze.grid[row][col]
     options: List[str] = []
 
@@ -51,6 +53,7 @@ def check_walls(row: int, col: int, maze: Maze) -> tuple[bool, list[str]]:
 
 
 def imperfect_maze(maze: Maze) -> None:
+    """Remove random walls of maze to make it imperfect maze"""
     maze_h = maze.height
     maze_w = maze.width
     visited_cell = 0

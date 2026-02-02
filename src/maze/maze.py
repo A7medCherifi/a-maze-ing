@@ -15,9 +15,9 @@ class Cell:
             'east': True,
             'south': True,
             'west': True,
-            'inside': "   ",
+            'inside': "▒▒▒",
             'is_42': False,
-            'color': 6
+            'color': 7
         }
         self.fixed = {
             'north': False,
@@ -57,9 +57,9 @@ class Maze:
                     'east': True,
                     'south': True,
                     'west': True,
-                    'inside': "   ",
+                    'inside': "▒▒▒",
                     'is_42': False,
-                    'color': 6
+                    'color': 7
                 }
                 cell.fixed = {
                     'north': False,
@@ -143,8 +143,7 @@ class Maze:
         line = self._draw_the_shadow_bottom()
         stdscr.addstr(y, start_x + 1, line, curses.color_pair(7))
 
-
-    def _draw_the_shadow_bottom(self):
+    def _draw_the_shadow_bottom(self) -> str:
         """Just drawing the shadow in bottom of maze"""
         line = ""
         for c in range(self.width):
@@ -152,9 +151,7 @@ class Maze:
         line += "▒"
         return line
 
-
     def _check_for_corners(self, y: int, x: int) -> str:
-
         """All possible ways of corners"""
         cell1 = self.grid[y][x]
         cell2 = self.grid[y][x + 1]
@@ -270,8 +267,7 @@ class Maze:
             elif (c, r) == self.exit:
                 content = " X "
             else:
-                spc = str(cell.walls['inside'])
-                content = spc
+                content = str(cell.walls['inside'])
             parts.append((content, cast(int, cell.walls['color'])))
             if cell.walls['east']:
                 parts.append(("║", color))

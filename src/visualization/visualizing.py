@@ -36,10 +36,7 @@ class Visualizer:
                                    curses.color_pair(9) | curses.A_BOLD)
                 if visual:
                     self.stdscr.refresh()
-                    time.sleep(0.003)
+                    time.sleep(0.02)
 
-                # Leaves the point behind in Blue
-                if i < len(path) - 1:
-                    self.stdscr.addstr(sy, sx, "●", curses.color_pair(8))
             except curses.error:
                 pass
