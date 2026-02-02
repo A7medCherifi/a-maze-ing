@@ -1,4 +1,5 @@
 from src.maze import Maze
+from typing import Set, List
 
 
 def solve_bfs(maze: Maze) -> list:
@@ -7,8 +8,8 @@ def solve_bfs(maze: Maze) -> list:
 
     start = (entry_y, entry_x)
     finish_line = (exit_y, exit_x)
-    queue = [[start]]
-    visited = set()
+    queue: List[List[tuple[int, int]]] = [[start]]
+    visited: Set[int, int] = set()
     visited.add(start)
     while queue:
         path = queue.pop(0)
