@@ -1,8 +1,11 @@
 from typing import List, Any, Dict
 
+
 class Parsing:
-    """Manages maze configuration parsing and validation.
-    Attributes: pathfile (str): Path to config; maze_param (dict): Extracted data."""
+    """
+    Manages maze configuration parsing and validation.
+    Attributes: pathfile (str): Path to config;
+    maze_param (dict): Extracted data."""
 
     def __init__(self, pathfile: str) -> None:
         """Initialize parser with the configuration file path."""

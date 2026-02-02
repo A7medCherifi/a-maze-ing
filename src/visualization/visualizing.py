@@ -2,6 +2,7 @@ import curses
 import time
 from typing import List, Tuple, Any
 
+
 class Visualizer:
     """Handles the terminal-based visual representation of the maze.
     Attributes: stdscr (Any): The curses window object for rendering."""

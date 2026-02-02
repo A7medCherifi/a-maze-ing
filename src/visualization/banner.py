@@ -4,6 +4,7 @@ from typing import Any
 
 
 def banner(stdscr: Any) -> None:
+    """The function that create the interface on first window"""
     banner_str = """
    ⠐⠗              ⠄⠀⣆                 ⠠⡧  ⠄          ⢺⠂        ⢀
            ⠄                    ⠄

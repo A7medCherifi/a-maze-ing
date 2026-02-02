@@ -161,6 +161,7 @@ class MazeGenerator:
             cell.walls['west'] = False
 
     def check_walls(self, row: int, col: int) -> Tuple[bool, List[str]]:
+        """Check the walls options"""
         cell = self.grid[row][col]
         options: List[str] = []
 
@@ -181,6 +182,7 @@ class MazeGenerator:
         return False, options
 
     def imperfect_maze(self) -> None:
+        """The function that create imperfect maze"""
         self.generate()
         maze_h = self.height
         maze_w = self.width
@@ -201,6 +203,7 @@ class MazeGenerator:
             count += 1
 
     def bfs_algo(self) -> Optional[List[Tuple[int, int]]]:
+        """The algorithm of path finding"""
         entry_x, entry_y = self.entry
         exit_x, exit_y = self.exit
 

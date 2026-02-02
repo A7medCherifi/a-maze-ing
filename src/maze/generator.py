@@ -115,4 +115,4 @@ def generate_maze(stdscr: curses.window, maze: Maze,
         if animation:
             maze.draw(stdscr, color, "")
             stdscr.refresh()
-            time.sleep(0.02)
+            time.sleep(0.002)

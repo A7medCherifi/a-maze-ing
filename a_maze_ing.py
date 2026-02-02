@@ -10,7 +10,7 @@ from src.pathfinding import solve_bfs
 from src.visualization import Visualizer, banner
 
 
-def generate_and_get_path(stdscr, maze: Maze, perfect: bool,
+def generate_and_get_path(stdscr: Any, maze: Maze, perfect: bool,
                           color: int, output_file: str,
                           animation: bool) -> list:
     """Generate the maze and get the path and also get the maze.txt"""
