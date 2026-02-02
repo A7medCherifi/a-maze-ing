@@ -264,6 +264,6 @@ The module is configured using `pyproject.toml` , making it compatible with pip 
 - Ideas for optimizing code
 - Helping in Drawing the Maze
 - Explaining some deep concept in packaging
-- Helping with making this beautiful README file
+- Helping with structuring this beautiful README file
 
 ---
