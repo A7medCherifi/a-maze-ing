@@ -3,6 +3,12 @@ from typing import List, Tuple, Set
 
 
 def solve_bfs(maze: Maze) -> List[Tuple[int, int]]:
+    """
+    The path finding algorithm BFS, and returns List of tuples
+    that it means list of path and if we don't find the path
+    we return empty list
+    """
+
     entry_x, entry_y = maze.entry
     exit_x, exit_y = maze.exit
 
