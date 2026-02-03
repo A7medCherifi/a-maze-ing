@@ -166,10 +166,13 @@ from mazegen import MazeGenerator
 generator = MazeGenerator(width=20, height=20, seed=42, entry=(0,0), exit=(19,19))
 
 # Generate a perfect maze
-maze = generator.generate()
+generator.generate()
 
 # Create an imperfect maze
-maze = generator.imperfect_maze()
+generator.imperfect_maze()
+
+# Generate path finding
+generator.bfs_algo()
 ```
 
 
@@ -186,11 +189,11 @@ The module is configured using `pyproject.toml` , making it compatible with pip 
 #### **acherifi** - Visual & Generation Lead
 - Maze drawing and rendering system
 - Animation implementation for maze generation
-- "42" pattern easter egg design and integration
+- "42" pattern design and integration
 - Recursive Backtracking algorithm implementation
 - Imperfect maze generation (wall removal logic)
 - Maze encoding system
-- Banner and welcome screen design
+- Banner and loading screen design
 
 #### **abourach** - Algorithm & Infrastructure Lead
 - BFS pathfinding algorithm implementation
