@@ -2,7 +2,13 @@ from typing import List, Any, Dict
 
 
 class Parsing:
+    """
+    Manages maze configuration parsing and validation.
+    Attributes: pathfile (str): Path to config;
+    maze_param (dict): Extracted data."""
+
     def __init__(self, pathfile: str) -> None:
+        """Initialize parser with the configuration file path."""
         self.pathfile = pathfile
         self.maze_param: Dict[str, Any] = {}
         self.required_keys: List[str] = [
@@ -11,6 +17,7 @@ class Parsing:
         ]
 
     def _check_files_key(self) -> None:
+        """Read file and extract key-value pairs into maze_param."""
         try:
             with open(self.pathfile, 'r') as this_file:
                 all_lines: List[str] = this_file.readlines()
@@ -41,6 +48,7 @@ class Parsing:
             raise ValueError(f"Error reading file: {e}")
 
     def parse(self) -> Dict[str, Any]:
+        """Execute full parsing workflow and return parameters."""
         self._check_files_key()
         self._check_keys()
         self._validate_key_values()
@@ -50,6 +58,7 @@ class Parsing:
         return self.maze_param
 
     def _check_keys(self) -> None:
+        """Verify all mandatory keys are present in the configuration."""
         for key in self.required_keys:
             if key not in self.maze_param:
                 raise ValueError(
@@ -57,6 +66,7 @@ class Parsing:
                 )
 
     def _validate_key_values(self) -> None:
+        """Validate and cast WIDTH, HEIGHT, and OUTPUT_FILE values."""
         try:
             self.maze_param["WIDTH"] = int(self.maze_param["WIDTH"])
         except ValueError:
@@ -74,6 +84,7 @@ class Parsing:
             raise ValueError("OUTPUT_FILE must end with .txt")
 
     def _validate_boolean(self) -> None:
+        """Convert PERFECT parameter from string to boolean."""
         val = str(self.maze_param["PERFECT"]).upper()
         if val == "TRUE":
             self.maze_param["PERFECT"] = True
@@ -83,6 +94,7 @@ class Parsing:
             raise ValueError("PERFECT param must be TRUE or FALSE")
 
     def _validate_coordinate(self) -> None:
+        """Parse and validate ENTRY and EXIT coordinate pairs."""
         height = self.maze_param["HEIGHT"]
         width = self.maze_param["WIDTH"]
 
@@ -128,7 +140,8 @@ class Parsing:
             raise ValueError("ENTRY and EXIT cannot be the same coordinates")
 
     def _validate_seed(self) -> None:
-        raw_seed = self.maze_param["SEED"].upper()
+        """Validate and cast the SEED parameter to int or None."""
+        raw_seed = str(self.maze_param["SEED"]).upper()
 
         if raw_seed == "NONE":
             self.maze_param["SEED"] = None
