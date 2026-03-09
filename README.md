@@ -18,6 +18,12 @@ _This project has been created as part of the 42 Network curriculum by acherifi,
 
 ---
 
+### Demo
+
+![Maze Demo](demo.gif)
+
+---
+
 ## 🚀 Instructions
 
 ### Prerequisites
@@ -69,12 +75,6 @@ Once the maze is displayed, use the following keyboard controls:
 | `S` | Show/hide the solution path |
 | `Q` | Quit the application |
 
-### Demo
-
-![Maze Demo](demo.gif)
-_Interactive maze generation and solving demonstration_
-
----
 
 ## 📚 Resources
 
